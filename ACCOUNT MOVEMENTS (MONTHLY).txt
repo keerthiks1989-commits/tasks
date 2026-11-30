@@ -1,0 +1,111 @@
+
+New Accounts - Monthly Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+VAR _NewAccounts =
+    CALCULATE(
+        SUMX(
+            VALUES(
+                'vw_factaccountfundmonth'[fundid]
+            ),
+            CALCULATE(
+                MAX(
+                    'vw_factaccountfundmonth'
+                        [fund_joined_accounts_month]
+                )
+            )
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth)
+        || [Month Selection Valid] <> 1
+        || _AxisMonth < EDATE(_EndMonth, -11)
+        || _AxisMonth > _EndMonth,
+    BLANK(),
+    COALESCE(_NewAccounts, 0)
+)
+
+
+----------------------------------------------------------------------------------------------------------
+
+
+Exited Accounts - Monthly Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+VAR _ExitedAccounts =
+    CALCULATE(
+        SUMX(
+            VALUES(
+                'vw_factaccountfundmonth'[fundid]
+            ),
+            CALCULATE(
+                MAX(
+                    'vw_factaccountfundmonth'
+                        [fund_exited_accounts_month]
+                )
+            )
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth)
+        || [Month Selection Valid] <> 1
+        || _AxisMonth < EDATE(_EndMonth, -11)
+        || _AxisMonth > _EndMonth,
+    BLANK(),
+    COALESCE(_ExitedAccounts, 0)
+)
+
+
+--------------------------------------------------------------------------------------------------------
+
+
+Net Movement - Monthly Trend =
+VAR _NewAccounts =
+    [New Accounts - Monthly Trend]
+
+VAR _ExitedAccounts =
+    [Exited Accounts - Monthly Trend]
+
+RETURN
+IF(
+    ISBLANK(_NewAccounts)
+        || ISBLANK(_ExitedAccounts),
+    BLANK(),
+    _NewAccounts - _ExitedAccounts
+)
+
+
+------------------------------------------------------------------------
+
