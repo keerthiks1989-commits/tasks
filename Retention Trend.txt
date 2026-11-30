@@ -1,0 +1,96 @@
+
+Retention Rate Accounts - Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _TrendMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_TrendMonth) * 100
+        + MONTH(_TrendMonth)
+
+VAR _Opening =
+    CALCULATE(
+        [Opening Accounts R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _Exited =
+    CALCULATE(
+        [Cohort Exited Accounts R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1
+        || ISBLANK(_TrendMonth)
+        || _TrendMonth < EDATE(_EndMonth, -12)
+        || _TrendMonth > _EndMonth
+        || ISBLANK(_Opening)
+        || _Opening <= 0
+        || ISBLANK(_Exited),
+    BLANK(),
+    1 - DIVIDE(_Exited, _Opening)
+)
+
+
+---------------------------------------------------------------------------------------
+
+
+Retention Rate FUM - Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _TrendMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_TrendMonth) * 100
+        + MONTH(_TrendMonth)
+
+VAR _Opening =
+    CALCULATE(
+        [Opening FUM R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _Exited =
+    CALCULATE(
+        [Cohort Exited FUM R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1
+        || ISBLANK(_TrendMonth)
+        || _TrendMonth < EDATE(_EndMonth, -12)
+        || _TrendMonth > _EndMonth
+        || ISBLANK(_Opening)
+        || _Opening <= 0
+        || ISBLANK(_Exited),
+    BLANK(),
+    1 - DIVIDE(_Exited, _Opening)
+)
+
+-----------------------------------------------------------------------------------------------
