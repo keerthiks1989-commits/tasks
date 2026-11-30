@@ -1,0 +1,217 @@
+
+NPS Score - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        AVERAGEX(
+            FILTER(
+                VALUES(
+                    'vw_factaccountfundmonth'[accountid]
+                ),
+                CALCULATE(
+                    MAX(
+                        'vw_factaccountfundmonth'[nps_score]
+                    )
+                ) > 0
+            ),
+            CALCULATE(
+                MAX(
+                    'vw_factaccountfundmonth'[nps_score]
+                )
+            )
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+
+-----------------------------------------------------------------------------------------------------
+
+
+CSAT Score - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        AVERAGEX(
+            FILTER(
+                VALUES(
+                    'vw_factaccountfundmonth'[accountid]
+                ),
+                CALCULATE(
+                    MAX(
+                        'vw_factaccountfundmonth'[csat_rating]
+                    )
+                ) > 0
+            ),
+            CALCULATE(
+                MAX(
+                    'vw_factaccountfundmonth'[csat_rating]
+                )
+            )
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+-----------------------------------------------------------------------------------------------------------------
+
+NPS Survey Responses - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        COUNTROWS(
+            FILTER(
+                VALUES(
+                    'vw_factaccountfundmonth'[accountid]
+                ),
+                CALCULATE(
+                    MAX(
+                        'vw_factaccountfundmonth'[nps_score]
+                    )
+                ) > 0
+            )
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+
+--------------------------------------------------------------------------------------------------------------
+
+
+CSAT Survey Responses - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        COUNTROWS(
+            FILTER(
+                VALUES(
+                    'vw_factaccountfundmonth'[accountid]
+                ),
+                CALCULATE(
+                    MAX(
+                        'vw_factaccountfundmonth'[csat_rating]
+                    )
+                ) > 0
+            )
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+
+-------------------------------------------------------------------------------------------
+
+
+Survey Total Accounts - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+---------------------------------------------------------------------------------------------------------------
+
+Customer Experience Survey Note =
+VAR _NPSResponses =
+    [NPS Survey Responses - End]
+
+VAR _CSATResponses =
+    [CSAT Survey Responses - End]
+
+VAR _TotalAccounts =
+    [Survey Total Accounts - End]
+
+RETURN
+IF(
+    ISBLANK(_TotalAccounts),
+    BLANK(),
+    IF(
+        _NPSResponses = _CSATResponses,
+        "NPS and CSAT are based on "
+            & FORMAT(_NPSResponses, "#,##0")
+            & " survey responses out of "
+            & FORMAT(_TotalAccounts, "#,##0")
+            & " accounts.",
+        "NPS: "
+            & FORMAT(_NPSResponses, "#,##0")
+            & " responses; CSAT: "
+            & FORMAT(_CSATResponses, "#,##0")
+            & " responses, out of "
+            & FORMAT(_TotalAccounts, "#,##0")
+            & " accounts."
+    )
+)
+
+
