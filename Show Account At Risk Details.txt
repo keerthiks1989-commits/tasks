@@ -1,0 +1,40 @@
+
+Show Account At Risk Details =
+VAR _EndMonth = [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _Account =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountid]
+    )
+
+VAR _IsAtRisk =
+    CALCULATE(
+        COUNTROWS(
+            'vw_factaccountfundmonth'
+        ),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[retention_category]
+        ),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[retention_category]
+            = "At Risk",
+        'vw_factaccountfundmonth'[accountid]
+            = _Account
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1
+        || ISBLANK(_Account),
+    0,
+    IF(_IsAtRisk > 0, 1, 0)
+)
