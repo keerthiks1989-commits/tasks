@@ -1,0 +1,118 @@
+
+Partial Rollovers - Monthly =
+SUM(
+    'vw_factaccountfundmonth'[rollout_count]
+)
+----------------------------------------------------------
+
+Partial Rollovers - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        [Partial Rollovers - Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+
+-----------------------------------------------------------------------------------
+
+
+
+Partial Rollovers - Start =
+VAR _StartMonth =
+    [Selected Start Month]
+
+VAR _MonthKey =
+    YEAR(_StartMonth) * 100
+        + MONTH(_StartMonth)
+
+RETURN
+IF(
+    ISBLANK(_StartMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        [Partial Rollovers - Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+--------------------------------------------------------------
+
+Partial Rollovers - Change =
+VAR _EndValue =
+    [Partial Rollovers - End]
+
+VAR _StartValue =
+    [Partial Rollovers - Start]
+
+RETURN
+IF(
+    ISBLANK(_EndValue)
+        || ISBLANK(_StartValue)
+        || _StartValue <= 0,
+    BLANK(),
+    DIVIDE(
+        _EndValue - _StartValue,
+        _StartValue
+    )
+)
+------------------------------------------------------------------------------
+
+
+Partial Rollovers - Change Label =
+VAR _Change =
+    [Partial Rollovers - Change]
+
+VAR _StartMonth =
+    [Selected Start Month]
+
+RETURN
+IF(
+    ISBLANK(_Change)
+        || ISBLANK(_StartMonth),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        _Change > 0, "▲ ",
+        _Change < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(_Change), "0.0%")
+    & " vs "
+    & FORMAT(_StartMonth, "MMM-yy")
+)
+----------------------------------------------------------------------------------------
+
+
+Partial Rollovers - Change Color =
+VAR _Change =
+    [Partial Rollovers - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(_Change), "#808080",
+    _Change > 0, "#008000",
+    _Change < 0, "#D32F2F",
+    "#808080"
+)
+
