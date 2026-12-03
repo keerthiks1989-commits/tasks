@@ -1,0 +1,163 @@
+
+Neutral Cashflow - Fund Monthly =
+SUMX(
+    VALUES(
+        'vw_factaccountfundmonth'[fundid]
+    ),
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'
+                [fund_natural_cashflow_month]
+        )
+    )
+)
+-------------------------------------------------------
+
+Inflow FUM - Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    IF(
+        NOT ISBLANK(_AxisMonth),
+        YEAR(_AxisMonth) * 100
+            + MONTH(_AxisMonth)
+    )
+
+VAR _Value =
+    CALCULATE(
+        [Inflows - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth)
+        || [Month Selection Valid] <> 1
+        || _AxisMonth < EDATE(_EndMonth, -12)
+        || _AxisMonth > _EndMonth,
+    BLANK(),
+    _Value
+)
+
+--------------------------------------------------------------------
+
+Outflow FUM - Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    IF(
+        NOT ISBLANK(_AxisMonth),
+        YEAR(_AxisMonth) * 100
+            + MONTH(_AxisMonth)
+    )
+
+VAR _Value =
+    CALCULATE(
+        [Outflows - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth)
+        || [Month Selection Valid] <> 1
+        || _AxisMonth < EDATE(_EndMonth, -12)
+        || _AxisMonth > _EndMonth,
+    BLANK(),
+    _Value
+)
+
+-----------------------------------------------------------
+
+
+Net Cashflow - Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    IF(
+        NOT ISBLANK(_AxisMonth),
+        YEAR(_AxisMonth) * 100
+            + MONTH(_AxisMonth)
+    )
+
+VAR _Value =
+    CALCULATE(
+        [Net Flow - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth)
+        || [Month Selection Valid] <> 1
+        || _AxisMonth < EDATE(_EndMonth, -12)
+        || _AxisMonth > _EndMonth,
+    BLANK(),
+    _Value
+)
+
+-------------------------------------------------------------------
+
+Neutral Cashflow - Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    IF(
+        NOT ISBLANK(_AxisMonth),
+        YEAR(_AxisMonth) * 100
+            + MONTH(_AxisMonth)
+    )
+
+VAR _Value =
+    CALCULATE(
+        [Neutral Cashflow - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth)
+        || [Month Selection Valid] <> 1
+        || _AxisMonth < EDATE(_EndMonth, -12)
+        || _AxisMonth > _EndMonth,
+    BLANK(),
+    _Value
+)
+
+-------------------------------------------------------------------
