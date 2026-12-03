@@ -1,0 +1,62 @@
+
+Outflow - Current Year Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthNumber])
+
+VAR _CurrentYear =
+    YEAR(_EndMonth)
+
+VAR _MonthKey =
+    _CurrentYear * 100
+        + _AxisMonth
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth),
+    BLANK(),
+    CALCULATE(
+        [Outflows - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+
+-------------------------------------------------------------------------------
+
+
+Outflow - Previous Year Trend =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthNumber])
+
+VAR _PreviousYear =
+    YEAR(_EndMonth) - 1
+
+VAR _MonthKey =
+    _PreviousYear * 100
+        + _AxisMonth
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth),
+    BLANK(),
+    CALCULATE(
+        [Outflows - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
