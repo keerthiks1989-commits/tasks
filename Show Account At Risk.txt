@@ -1,0 +1,20 @@
+
+Show Account At Risk Details =
+VAR _AccountID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountid]
+    )
+
+VAR _RiskValue =
+    [Accounts at Risk - End]
+
+RETURN
+IF(
+    ISBLANK(_AccountID),
+    BLANK(),
+    IF(
+        _RiskValue > 0,
+        1,
+        0
+    )
+)
