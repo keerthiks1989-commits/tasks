@@ -1,0 +1,128 @@
+
+Members Exited - Fund Monthly =
+SUMX(
+    VALUES(
+        'vw_factaccountfundmonth'[fundid]
+    ),
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'
+                [fund_exited_accounts_month]
+        )
+    )
+)
+
+------------------------------------------------------------
+
+Members Exited - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        [Members Exited - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+----------------------------------------------------------------------------
+
+
+Members Exited - Start =
+VAR _StartMonth =
+    [Selected Start Month]
+
+VAR _MonthKey =
+    YEAR(_StartMonth) * 100
+        + MONTH(_StartMonth)
+
+RETURN
+IF(
+    ISBLANK(_StartMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        [Members Exited - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+
+------------------------------------------------------------------------------
+
+
+Members Exited - Change =
+VAR _EndValue =
+    [Members Exited - End]
+
+VAR _StartValue =
+    [Members Exited - Start]
+
+RETURN
+IF(
+    ISBLANK(_EndValue)
+        || ISBLANK(_StartValue)
+        || _StartValue <= 0,
+    BLANK(),
+    DIVIDE(
+        _EndValue - _StartValue,
+        _StartValue
+    )
+)
+
+-----------------------------------------------------------------
+
+Members Exited - Change Label =
+VAR _Change =
+    [Members Exited - Change]
+
+VAR _StartMonth =
+    [Selected Start Month]
+
+RETURN
+IF(
+    ISBLANK(_Change)
+        || ISBLANK(_StartMonth),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        _Change > 0, "▲ ",
+        _Change < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(_Change), "0.0%")
+    & " vs "
+    & FORMAT(_StartMonth, "MMM-yy")
+)
+
+------------------------------------------------------------
+
+
+Members Exited - Change Color =
+VAR _Change =
+    [Members Exited - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(_Change), "#808080",
+    _Change > 0, "#008000",
+    _Change < 0, "#D32F2F",
+    "#808080"
+)
