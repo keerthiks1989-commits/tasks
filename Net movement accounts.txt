@@ -1,0 +1,210 @@
+
+Opening Accounts Monthly - Fund =
+SUMX(
+    VALUES(
+        'vw_factaccountfundmonth'[fundid]
+    ),
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'
+                [fund_opening_accounts_month]
+        )
+    )
+)
+
+-------------------------------------------------------------
+
+Joined Accounts R12 - Fund =
+SUMX(
+    VALUES(
+        'vw_factaccountfundmonth'[fundid]
+    ),
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'
+                [fund_joined_accounts_r12]
+        )
+    )
+)
+-----------------------------------------------------------------
+
+
+Exited Accounts R12 - Fund =
+SUMX(
+    VALUES(
+        'vw_factaccountfundmonth'[fundid]
+    ),
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'
+                [fund_exited_accounts_r12]
+        )
+    )
+)
+----------------------------------------------------------------
+
+
+Net Movement Accounts - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _Opening =
+    CALCULATE(
+        [Opening Accounts Monthly - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _Joined =
+    CALCULATE(
+        [Joined Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _Exited =
+    CALCULATE(
+        [Exited Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1
+        || ISBLANK(_Opening)
+        || _Opening <= 0,
+    BLANK(),
+    DIVIDE(
+        _Opening
+            + COALESCE(_Joined, 0)
+            - COALESCE(_Exited, 0),
+        _Opening
+    )
+)
+
+-----------------------------------------------------------------------------
+
+Net Movement Accounts - Start =
+VAR _StartMonth =
+    [Selected Start Month]
+
+VAR _MonthKey =
+    YEAR(_StartMonth) * 100
+        + MONTH(_StartMonth)
+
+VAR _Opening =
+    CALCULATE(
+        [Opening Accounts Monthly - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _Joined =
+    CALCULATE(
+        [Joined Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _Exited =
+    CALCULATE(
+        [Exited Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_StartMonth)
+        || [Month Selection Valid] <> 1
+        || ISBLANK(_Opening)
+        || _Opening <= 0,
+    BLANK(),
+    DIVIDE(
+        _Opening
+            + COALESCE(_Joined, 0)
+            - COALESCE(_Exited, 0),
+        _Opening
+    )
+)
+------------------------------------------------------------------------------
+
+
+Net Movement Accounts - Change =
+VAR _EndValue =
+    [Net Movement Accounts - End]
+
+VAR _StartValue =
+    [Net Movement Accounts - Start]
+
+RETURN
+IF(
+    ISBLANK(_EndValue)
+        || ISBLANK(_StartValue),
+    BLANK(),
+    _EndValue - _StartValue
+)
+-------------------------------------------------------------------------
+
+
+Net Movement Accounts - Change Label =
+VAR _Change =
+    [Net Movement Accounts - Change]
+
+VAR _StartMonth =
+    [Selected Start Month]
+
+RETURN
+IF(
+    ISBLANK(_Change)
+        || ISBLANK(_StartMonth),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        _Change > 0, "▲ ",
+        _Change < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(_Change), "0.00")
+    & " vs "
+    & FORMAT(_StartMonth, "MMM-yy")
+)
+----------------------------------------------------------------
+
+
+Net Movement Accounts - Change Color =
+VAR _Change =
+    [Net Movement Accounts - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(_Change), "#808080",
+    _Change > 0, "#008000",
+    _Change < 0, "#D32F2F",
+    "#808080"
+)
