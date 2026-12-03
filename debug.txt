@@ -1,0 +1,12 @@
+
+Debug Page2 Context =
+"End Month = "
+    & COALESCE(
+        FORMAT([Selected End Month], "MMM yyyy"),
+        "BLANK"
+    )
+    & " | Accounts At Risk = "
+    & COALESCE(
+        FORMAT([Accounts at Risk - End], "0"),
+        "BLANK"
+    )
