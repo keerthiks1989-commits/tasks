@@ -1,0 +1,145 @@
+
+Payment Amount - Selected Period =
+VAR _StartMonth =
+    [Selected Start Month]
+
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _StartKey =
+    YEAR(_StartMonth) * 100
+        + MONTH(_StartMonth)
+
+VAR _EndKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_StartMonth)
+        || ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'vw_factaccountfundmonth'[payment_amount]
+        ),
+        REMOVEFILTERS('Calendar'),
+        FILTER(
+            ALL(
+                'vw_factaccountfundmonth'[monthkey]
+            ),
+            'vw_factaccountfundmonth'[monthkey]
+                >= _StartKey
+                && 'vw_factaccountfundmonth'[monthkey]
+                <= _EndKey
+        )
+    )
+)
+
+
+--------------------------------------------------------------------
+
+Number of Accounts - Selected Period =
+VAR _StartMonth =
+    [Selected Start Month]
+
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _StartKey =
+    YEAR(_StartMonth) * 100
+        + MONTH(_StartMonth)
+
+VAR _EndKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_StartMonth)
+        || ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        FILTER(
+            ALL(
+                'vw_factaccountfundmonth'[monthkey]
+            ),
+            'vw_factaccountfundmonth'[monthkey]
+                >= _StartKey
+                && 'vw_factaccountfundmonth'[monthkey]
+                <= _EndKey
+        ),
+        FILTER(
+            'vw_factaccountfundmonth',
+            NOT ISBLANK(
+                'vw_factaccountfundmonth'[payment_amount]
+            )
+        )
+    )
+)
+---------------------------------------------------------------------------
+
+Number of Rollovers - Selected Period =
+VAR _StartMonth =
+    [Selected Start Month]
+
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _StartKey =
+    YEAR(_StartMonth) * 100
+        + MONTH(_StartMonth)
+
+VAR _EndKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_StartMonth)
+        || ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'vw_factaccountfundmonth'[rollout_count]
+        ),
+        REMOVEFILTERS('Calendar'),
+        FILTER(
+            ALL(
+                'vw_factaccountfundmonth'[monthkey]
+            ),
+            'vw_factaccountfundmonth'[monthkey]
+                >= _StartKey
+                && 'vw_factaccountfundmonth'[monthkey]
+                <= _EndKey
+        )
+    )
+)
+------------------------------------------------------------------
+
+Payment Amount % - Selected Period =
+VAR _CurrentAmount =
+    [Payment Amount - Selected Period]
+
+VAR _TotalAmount =
+    CALCULATE(
+        [Payment Amount - Selected Period],
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'
+                [rolloverdestinationnamegroup]
+        )
+    )
+
+RETURN
+DIVIDE(
+    _CurrentAmount,
+    _TotalAmount
+)
+---------------------------------------------------------------------

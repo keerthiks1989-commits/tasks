@@ -1,0 +1,100 @@
+
+Other Outflow Summary Row =
+DATATABLE(
+    "Destination / Payment Type", STRING,
+    {
+        {
+            "OTHER FUNDS and ALL OTHER PAYMENTS"
+        }
+    }
+)
+
+------------------------------------------------------------
+
+Other Payment Amount =
+VAR _AllDestinations =
+    ALLSELECTED(
+        'vw_factaccountfundmonth'
+            [rolloverdestinationnamegroup]
+    )
+
+VAR _Top10 =
+    TOPN(
+        10,
+        FILTER(
+            _AllDestinations,
+            NOT ISBLANK(
+                'vw_factaccountfundmonth'
+                    [rolloverdestinationnamegroup]
+            )
+        ),
+        [Payment Amount - Selected Period],
+        DESC
+    )
+
+VAR _OtherDestinations =
+    EXCEPT(
+        _AllDestinations,
+        _Top10
+    )
+
+RETURN
+CALCULATE(
+    [Payment Amount - Selected Period],
+    REMOVEFILTERS(
+        'vw_factaccountfundmonth'
+            [rolloverdestinationnamegroup]
+    ),
+    TREATAS(
+        _OtherDestinations,
+        'vw_factaccountfundmonth'
+            [rolloverdestinationnamegroup]
+    )
+)
+
+----------------------------------------------------------------
+Other Number of Accounts =
+VAR _AllDestinations =
+    ALLSELECTED(
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    )
+VAR _Top10 =
+    TOPN(
+        10,
+        FILTER(
+            _AllDestinations,
+            NOT ISBLANK(
+                'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+            )
+        ),
+        [Payment Amount - Selected Period],
+        DESC
+    )
+VAR _OtherDestinations =
+    EXCEPT(_AllDestinations, _Top10)
+RETURN
+CALCULATE(
+    [Number of Accounts - Selected Period],
+    REMOVEFILTERS(
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    ),
+    TREATAS(
+        _OtherDestinations,
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    )
+)
+
+-----------------------------------------------------
+Other Payment Amount % =
+DIVIDE(
+    [Other Payment Amount],
+    CALCULATE(
+        [Payment Amount - Selected Period],
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+        )
+    )
+)
+
+----------------------------------------------------------
+
