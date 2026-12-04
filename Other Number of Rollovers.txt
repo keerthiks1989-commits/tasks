@@ -1,0 +1,37 @@
+
+Other Number of Rollovers =
+VAR _AllDestinations =
+    ALLSELECTED(
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    )
+
+VAR _Top10 =
+    TOPN(
+        10,
+        FILTER(
+            _AllDestinations,
+            NOT ISBLANK(
+                'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+            )
+        ),
+        [Payment Amount - Selected Period],
+        DESC
+    )
+
+VAR _OtherDestinations =
+    EXCEPT(
+        _AllDestinations,
+        _Top10
+    )
+
+RETURN
+CALCULATE(
+    [Number of Rollovers - Selected Period],
+    REMOVEFILTERS(
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    ),
+    TREATAS(
+        _OtherDestinations,
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    )
+)
