@@ -1,0 +1,149 @@
+
+Other Payment Amount =
+VAR _AllDestinations =
+    ALLSELECTED(
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    )
+
+VAR _Top10 =
+    TOPN(
+        10,
+        FILTER(
+            _AllDestinations,
+            NOT ISBLANK(
+                'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+            )
+        ),
+        [Payment Amount - Selected Period],
+        DESC
+    )
+
+VAR _OtherDestinations =
+    EXCEPT(
+        _AllDestinations,
+        _Top10
+    )
+
+VAR _Result =
+    CALCULATE(
+        [Payment Amount - Selected Period],
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+        ),
+        TREATAS(
+            _OtherDestinations,
+            'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+        )
+    )
+
+RETURN
+    COALESCE(_Result, 0)
+
+-----------------------------------------------------------------------------------------------------------
+
+
+Other Number of Accounts =
+VAR _AllDestinations =
+    ALLSELECTED(
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    )
+
+VAR _Top10 =
+    TOPN(
+        10,
+        FILTER(
+            _AllDestinations,
+            NOT ISBLANK(
+                'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+            )
+        ),
+        [Payment Amount - Selected Period],
+        DESC
+    )
+
+VAR _OtherDestinations =
+    EXCEPT(
+        _AllDestinations,
+        _Top10
+    )
+
+VAR _Result =
+    CALCULATE(
+        [Number of Accounts - Selected Period],
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+        ),
+        TREATAS(
+            _OtherDestinations,
+            'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+        )
+    )
+
+RETURN
+    COALESCE(_Result, 0)
+----------------------------------------------------------------------------------------------------------------------------------
+
+
+Other Number of Rollovers =
+VAR _AllDestinations =
+    ALLSELECTED(
+        'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+    )
+
+VAR _Top10 =
+    TOPN(
+        10,
+        FILTER(
+            _AllDestinations,
+            NOT ISBLANK(
+                'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+            )
+        ),
+        [Payment Amount - Selected Period],
+        DESC
+    )
+
+VAR _OtherDestinations =
+    EXCEPT(
+        _AllDestinations,
+        _Top10
+    )
+
+VAR _Result =
+    CALCULATE(
+        [Number of Rollovers - Selected Period],
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+        ),
+        TREATAS(
+            _OtherDestinations,
+            'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+        )
+    )
+
+RETURN
+    COALESCE(_Result, 0)
+
+----------------------------------------------------------------------------------------------------------------------------------
+
+
+Other Payment Amount % =
+VAR _OtherAmount =
+    [Other Payment Amount]
+
+VAR _TotalAmount =
+    CALCULATE(
+        [Payment Amount - Selected Period],
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[rolloverdestinationnamegroup]
+        )
+    )
+
+RETURN
+    DIVIDE(
+        COALESCE(_OtherAmount, 0),
+        _TotalAmount,
+        0
+    )
+-----------------------------------------------------------------------------------------------------------------------------------
+
