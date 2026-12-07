@@ -1,0 +1,30 @@
+let
+    Source = DatabricksMultiCloud.Catalogs(
+        "dbc-e9604d30-c852.cloud.databricks.com",
+        "sql/protocolv1/o/3997133087712069/0416-111645-v14gbmry",
+        [Catalog=null, Database=null, QueryTags=null,
+        EnableAutomaticProxyDiscovery=null, Implementation="2.0"]
+    ),
+    mer_wealth_dev_Database =
+        Source{[Name="mer_wealth_dev",Kind="Database"]}[Data],
+
+    mer_wealth_consumption_msecdp_Schema =
+        mer_wealth_dev_Database{
+            [Name="mer_wealth_consumption_msecdp",Kind="Schema"]
+        }[Data],
+
+    vw_factaccountfundmonth_View =
+        mer_wealth_consumption_msecdp_Schema{
+            [Name="vw_factaccountfundmonth",Kind="View"]
+        }[Data],
+
+    #"Replaced Value" =
+        Table.ReplaceValue(
+            vw_factaccountfundmonth_View,
+            "Very High",
+            "High",
+            Replacer.ReplaceText,
+            {"risk_band"}
+        )
+in
+    #"Replaced Value"
