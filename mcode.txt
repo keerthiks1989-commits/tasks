@@ -1,0 +1,33 @@
+
+let
+    Source = DatabricksMultiCloud.Catalogs(
+        "dbc-e9604d30-c852.cloud.databricks.com",
+        "sql/protocolv1/o/3997133087712069/0416-111645-v14gbmry",
+        [
+            Catalog = null,
+            Database = null,
+            QueryTags = null,
+            EnableAutomaticProxyDiscovery = null,
+            Implementation = "2.0"
+        ]
+    ),
+
+    SelectedCatalog =
+        Source{[Name = pCatalog, Kind = "Database"]}[Data],
+
+    SelectedSchema =
+        SelectedCatalog{[Name = pschema, Kind = "Schema"]}[Data],
+
+    SelectedObject =
+        SelectedSchema{[Name = pobjectName, Kind = "View"]}[Data],
+
+    #"Replaced Value" =
+        Table.ReplaceValue(
+            SelectedObject,
+            "Very High",
+            "High",
+            Replacer.ReplaceText,
+            {"risk_band"}
+        )
+in
+    #"Replaced Value"
