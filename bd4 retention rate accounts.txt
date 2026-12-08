@@ -1,0 +1,147 @@
+
+BD4 Retention Rate Accounts =
+VAR _MonthKey =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthKey]
+    )
+
+VAR _Opening =
+    SUM(
+        'mvw_mscs_mrt_bd4snapshot'
+            [opening_accounts_month]
+    )
+
+VAR _Exited =
+    SUM(
+        'mvw_mscs_mrt_bd4snapshot'
+            [exited_accounts_month]
+    )
+
+RETURN
+IF(
+    ISBLANK(_MonthKey)
+        || ISBLANK(_Opening)
+        || _Opening <= 0,
+    BLANK(),
+    DIVIDE(
+        _Opening - COALESCE(_Exited, 0),
+        _Opening
+    )
+)
+
+
+--------------------------------------------------------------------
+
+
+BD4 Retention Rate Accounts - Previous Month =
+VAR _SelectedMonth =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthStart]
+    )
+
+VAR _PreviousMonth =
+    EDATE(_SelectedMonth, -1)
+
+VAR _PreviousMonthKey =
+    YEAR(_PreviousMonth) * 100
+        + MONTH(_PreviousMonth)
+
+VAR _Opening =
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_bd4snapshot'[opening_accounts_month]
+        ),
+        REMOVEFILTERS('DimMonth_BD4'),
+        TREATAS(
+            {_PreviousMonthKey},
+            'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        )
+    )
+
+VAR _Exited =
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_bd4snapshot'[exited_accounts_month]
+        ),
+        REMOVEFILTERS('DimMonth_BD4'),
+        TREATAS(
+            {_PreviousMonthKey},
+            'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_SelectedMonth)
+        || ISBLANK(_Opening)
+        || _Opening <= 0,
+    BLANK(),
+    DIVIDE(
+        _Opening - COALESCE(_Exited, 0),
+        _Opening
+    )
+)
+----------------------------------------------------------------------------------------------------------------
+
+
+BD4 Retention Rate Accounts - Change =
+VAR _Current =
+    [BD4 Retention Rate Accounts]
+
+VAR _Previous =
+    [BD4 Retention Rate Accounts - Previous Month]
+
+RETURN
+IF(
+    ISBLANK(_Current)
+        || ISBLANK(_Previous),
+    BLANK(),
+    _Current - _Previous
+)
+
+---------------------------------------------------------------------------------------------------------
+
+
+BD4 Retention Rate Accounts - Change Label =
+VAR _Change =
+    [BD4 Retention Rate Accounts - Change]
+
+VAR _SelectedMonth =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthStart]
+    )
+
+VAR _PreviousMonth =
+    EDATE(_SelectedMonth, -1)
+
+RETURN
+IF(
+    ISBLANK(_Change)
+        || ISBLANK(_SelectedMonth),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        _Change > 0, "▲ ",
+        _Change < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(_Change) * 100, "0.0")
+    & " pp vs "
+    & FORMAT(_PreviousMonth, "MMM yyyy")
+)
+
+-------------------------------------------------------------------------------------------------------------------------
+
+
+BD4 Retention Rate Accounts - Change Color =
+VAR _Change =
+    [BD4 Retention Rate Accounts - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(_Change), "#808080",
+    _Change > 0, "#008000",
+    _Change < 0, "#D32F2F",
+    "#808080"
+)
