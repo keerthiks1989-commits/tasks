@@ -1,0 +1,176 @@
+
+\[
+\text{Average Churn Risk Score}
+=
+\frac{\sum(\text{Risk Score}\times\text{Number of Accounts})}
+{\sum(\text{Number of Accounts})}
+\]
+
+
+-------------------------------------------------------------------
+
+
+BD4 Avg Churn Risk Score =
+VAR _MonthKey =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthKey]
+    )
+
+VAR _ValidRows =
+    FILTER(
+        'mvw_mscs_mrt_bd4snapshot',
+        NOT ISBLANK(
+            'mvw_mscs_mrt_bd4snapshot'[avg_churn_risk_score]
+        )
+        &&
+        'mvw_mscs_mrt_bd4snapshot'[no_of_accounts] > 0
+    )
+
+VAR _WeightedScore =
+    SUMX(
+        _ValidRows,
+        'mvw_mscs_mrt_bd4snapshot'[avg_churn_risk_score]
+            *
+        'mvw_mscs_mrt_bd4snapshot'[no_of_accounts]
+    )
+
+VAR _TotalAccounts =
+    SUMX(
+        _ValidRows,
+        'mvw_mscs_mrt_bd4snapshot'[no_of_accounts]
+    )
+
+RETURN
+IF(
+    ISBLANK(_MonthKey),
+    BLANK(),
+    DIVIDE(
+        _WeightedScore,
+        _TotalAccounts
+    )
+)
+
+--------------------------------------------------------------------------------------
+
+
+BD4 Avg Churn Risk Score - Previous Month =
+VAR _SelectedMonth =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthStart]
+    )
+
+VAR _PreviousMonth =
+    EDATE(_SelectedMonth, -1)
+
+VAR _PreviousMonthKey =
+    YEAR(_PreviousMonth) * 100
+        + MONTH(_PreviousMonth)
+
+RETURN
+IF(
+    ISBLANK(_SelectedMonth),
+    BLANK(),
+    CALCULATE(
+        [BD4 Avg Churn Risk Score],
+        REMOVEFILTERS('DimMonth_BD4'),
+        TREATAS(
+            {_PreviousMonthKey},
+            'DimMonth_BD4'[MonthKey]
+        )
+    )
+)
+
+-------------------------------------------------------------------------------------------------------
+
+
+BD4 Avg Churn Risk Score - Change =
+VAR _Current =
+    [BD4 Avg Churn Risk Score]
+
+VAR _Previous =
+    [BD4 Avg Churn Risk Score - Previous Month]
+
+RETURN
+IF(
+    ISBLANK(_Current)
+        || ISBLANK(_Previous),
+    BLANK(),
+    _Current - _Previous
+)
+
+-----------------------------------------------------------------------------------------------
+
+
+BD4 Avg Churn Risk Score - Change Label =
+VAR _Change =
+    [BD4 Avg Churn Risk Score - Change]
+
+VAR _SelectedMonth =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthStart]
+    )
+
+VAR _PreviousMonth =
+    EDATE(_SelectedMonth, -1)
+
+RETURN
+IF(
+    ISBLANK(_Change)
+        || ISBLANK(_SelectedMonth),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        _Change > 0, "▲ ",
+        _Change < 0, "▼ ",
+        "● "
+    )
+    &
+    FORMAT(ABS(_Change), "0.00")
+    & " vs "
+    & FORMAT(_PreviousMonth, "MMM yyyy")
+)
+
+-------------------------------------------------------------------------------------------------------
+
+
+BD4 Avg Churn Risk Score - Change Color =
+VAR _Change =
+    [BD4 Avg Churn Risk Score - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(_Change), "#808080",
+    _Change > 0, "#D32F2F",
+    _Change < 0, "#008000",
+    "#808080"
+)
+
+
+-------------------------------------------------------------------------------------------
+
+
+SELECT
+    monthkey,
+
+    SUM(
+        avg_churn_risk_score * no_of_accounts
+    )
+    /
+    NULLIF(
+        SUM(no_of_accounts),
+        0
+    ) AS weighted_avg_churn_risk_score,
+
+    AVG(avg_churn_risk_score) AS simple_avg_score,
+
+    SUM(no_of_accounts) AS total_accounts
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_bd4snapshot
+
+WHERE monthkey IN (202510, 202511)
+    AND avg_churn_risk_score IS NOT NULL
+    AND no_of_accounts > 0
+
+GROUP BY monthkey
+ORDER BY monthkey;
