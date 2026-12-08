@@ -1,0 +1,71 @@
+
+DimMonth_BD4 =
+VAR _MonthKeys =
+    DISTINCT(
+        SELECTCOLUMNS(
+            FILTER(
+                'mvw_mscs_mrt_bd4snapshot',
+                NOT ISBLANK(
+                    'mvw_mscs_mrt_bd4snapshot'[monthkey]
+                )
+                    && MOD(
+                        'mvw_mscs_mrt_bd4snapshot'[monthkey],
+                        100
+                    ) >= 1
+                    && MOD(
+                        'mvw_mscs_mrt_bd4snapshot'[monthkey],
+                        100
+                    ) <= 12
+            ),
+            "MonthKey",
+                'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        )
+    )
+
+RETURN
+ADDCOLUMNS(
+    _MonthKeys,
+
+    "MonthStart",
+        DATE(
+            INT([MonthKey] / 100),
+            MOD([MonthKey], 100),
+            1
+        ),
+
+    "MonthEnd",
+        EOMONTH(
+            DATE(
+                INT([MonthKey] / 100),
+                MOD([MonthKey], 100),
+                1
+            ),
+            0
+        ),
+
+    "MonthYear",
+        FORMAT(
+            DATE(
+                INT([MonthKey] / 100),
+                MOD([MonthKey], 100),
+                1
+            ),
+            "MMM-yy"
+        ),
+
+    "MonthName",
+        FORMAT(
+            DATE(
+                INT([MonthKey] / 100),
+                MOD([MonthKey], 100),
+                1
+            ),
+            "MMM"
+        ),
+
+    "Year",
+        INT([MonthKey] / 100),
+
+    "MonthNumber",
+        MOD([MonthKey], 100)
+)
