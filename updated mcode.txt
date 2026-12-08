@@ -1,0 +1,45 @@
+
+let
+    // 1. Databricks connection
+    Source =
+        DatabricksMultiCloud.Catalogs(
+            pServerHostname,
+            pHttpPath,
+            [
+                Catalog = null,
+                Database = null,
+                QueryTags = null,
+                EnableAutomaticProxyDiscovery = null,
+                Implementation = "2.0"
+            ]
+        ),
+
+    // 2. Dynamic Catalog selection
+    Catalog_Database =
+        Source{
+            [
+                Name = pCatalog,
+                Kind = "Database"
+            ]
+        }[Data],
+
+    // 3. Dynamic Schema selection
+    BD4_Schema =
+        Catalog_Database{
+            [
+                Name = pschema,
+                Kind = "Schema"
+            ]
+        }[Data],
+
+    // 4. Dynamic BD4 View selection
+    BD4_Snapshot_View =
+        BD4_Schema{
+            [
+                Name = pBD4snapshotViewName,
+                Kind = "View"
+            ]
+        }[Data]
+
+in
+    BD4_Snapshot_View
