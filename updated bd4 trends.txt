@@ -1,0 +1,126 @@
+
+BD4 Retention Rate Accounts - Trend =
+VAR _SelectedMonth =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthStart]
+    )
+
+VAR _AxisMonth =
+    SELECTEDVALUE(
+        'BD4_Trend_Month'[MonthStart]
+    )
+
+VAR _AxisMonthKey =
+    SELECTEDVALUE(
+        'BD4_Trend_Month'[MonthKey]
+    )
+
+VAR _FirstMonth =
+    EDATE(_SelectedMonth, -11)
+
+VAR _Opening =
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_bd4snapshot'
+                [opening_accounts_month]
+        ),
+        REMOVEFILTERS('DimMonth_BD4'),
+        TREATAS(
+            {_AxisMonthKey},
+            'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        )
+    )
+
+VAR _Exited =
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_bd4snapshot'
+                [exited_accounts_month]
+        ),
+        REMOVEFILTERS('DimMonth_BD4'),
+        TREATAS(
+            {_AxisMonthKey},
+            'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_SelectedMonth)
+        || ISBLANK(_AxisMonth)
+        || ISBLANK(_AxisMonthKey)
+        || _AxisMonth < _FirstMonth
+        || _AxisMonth > _SelectedMonth
+        || ISBLANK(_Opening)
+        || _Opening <= 0,
+    BLANK(),
+    DIVIDE(
+        _Opening - COALESCE(_Exited, 0),
+        _Opening
+    )
+)
+
+
+--------------------------------------------------------------------------
+
+
+BD4 Retention Rate FUM - Trend =
+VAR _SelectedMonth =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthStart]
+    )
+
+VAR _AxisMonth =
+    SELECTEDVALUE(
+        'BD4_Trend_Month'[MonthStart]
+    )
+
+VAR _AxisMonthKey =
+    SELECTEDVALUE(
+        'BD4_Trend_Month'[MonthKey]
+    )
+
+VAR _FirstMonth =
+    EDATE(_SelectedMonth, -11)
+
+VAR _OpeningFUM =
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_bd4snapshot'
+                [opening_fum_month]
+        ),
+        REMOVEFILTERS('DimMonth_BD4'),
+        TREATAS(
+            {_AxisMonthKey},
+            'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        )
+    )
+
+VAR _ExitedFUM =
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_bd4snapshot'
+                [cohort_exited_fum_r12]
+        ),
+        REMOVEFILTERS('DimMonth_BD4'),
+        TREATAS(
+            {_AxisMonthKey},
+            'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_SelectedMonth)
+        || ISBLANK(_AxisMonth)
+        || ISBLANK(_AxisMonthKey)
+        || _AxisMonth < _FirstMonth
+        || _AxisMonth > _SelectedMonth
+        || ISBLANK(_OpeningFUM)
+        || _OpeningFUM <= 0,
+    BLANK(),
+    DIVIDE(
+        _OpeningFUM - COALESCE(_ExitedFUM, 0),
+        _OpeningFUM
+    )
+)
