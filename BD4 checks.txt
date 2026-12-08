@@ -1,0 +1,74 @@
+BD4 Duplicate Grain Check =
+VAR _TotalRows =
+    COUNTROWS(
+        'mvw_mscs_mrt_bd4snapshot'
+    )
+
+VAR _UniqueGroups =
+    COUNTROWS(
+        SUMMARIZE(
+            'mvw_mscs_mrt_bd4snapshot',
+            'mvw_mscs_mrt_bd4snapshot'[monthkey],
+            'mvw_mscs_mrt_bd4snapshot'[AccountStatus],
+            'mvw_mscs_mrt_bd4snapshot'[churntype],
+            'mvw_mscs_mrt_bd4snapshot'[top_driver]
+        )
+    )
+
+RETURN
+_TotalRows - _UniqueGroups
+
+---------------------------------------------------------------------------
+
+BD4 Opening Accounts Test =
+SUM(
+    'mvw_mscs_mrt_bd4snapshot'[opening_accounts_month]
+)
+
+--------------------------------------------------------------------------
+
+BD4 Exited Accounts Test =
+SUM(
+    'mvw_mscs_mrt_bd4snapshot'[exited_accounts_month]
+)
+
+-----------------------------------------------------------------------------
+
+BD4 Total Accounts Test =
+SUM(
+    'mvw_mscs_mrt_bd4snapshot'[no_of_accounts]
+)
+
+-------------------------------------------------------------------------------
+
+SELECT
+    monthkey,
+    COUNT(*) AS total_rows,
+    COUNT(DISTINCT CONCAT_WS(
+        '|',
+        AccountStatus,
+        churntype,
+        top_driver
+    )) AS unique_groups,
+    SUM(opening_accounts_month) AS opening_accounts,
+    SUM(exited_accounts_month) AS exited_accounts,
+    SUM(no_of_accounts) AS total_accounts
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_bd4snapshot
+GROUP BY monthkey
+ORDER BY monthkey DESC;
+
+--------------------------------------------------------------
+
+BD4 Retention Rate Accounts =
+VAR _Opening =
+    [BD4 Opening Accounts Test]
+
+VAR _Exited =
+    [BD4 Exited Accounts Test]
+
+RETURN
+IF(
+    _Opening <= 0,
+    BLANK(),
+    1 - DIVIDE(_Exited, _Opening)
+)
