@@ -1,0 +1,51 @@
+I am working on a Power BI PBIP project and need to improve the formatting of my existing Churn Summary table to match a Marsh corporate dashboard mockup.
+
+I have uploaded:
+1. The existing Churn Summary visual.json.
+2. The corresponding page.json.
+3. The Marsh dashboard reference screenshot.
+
+Please inspect the existing JSON and generate an updated, complete visual.json.
+
+**Target formatting requirements:**
+
+1. Visual type must remain tableEx.
+2. Header background: #08275B.
+3. Header font colour: #FFFFFF.
+4. Header font: Segoe UI Semibold.
+5. Header font size: 13 px.
+6. Header text: Bold and centred.
+7. Body font: Segoe UI.
+8. Body font size: 13 px.
+9. Body font colour: #172033.
+10. Body text: Centre aligned across all four columns.
+11. Alternating row colours: #F0EEEE and #FFFFFF.
+12. Horizontal and vertical gridlines: #E5E5E5.
+13. Row padding: 12.
+14. Outer border: #E6EAF0.
+15. Subtle drop shadow enabled.
+16. White visual background.
+17. Rounded corners approximately 8–10 px, if supported.
+
+**Column widths:**
+- Churn: approximately 90 px.
+- # Of Accounts: approximately 130 px.
+- Top Driver: approximately 190 px.
+- FUM: approximately 110 px.
+
+**Critical preservation requirements:**
+
+- Do not change the existing table visual ID.
+- Do not change the existing DAX measures.
+- Do not change the four existing fields or their display names.
+- Do not change the query or data source.
+- Preserve existing sorting and interactions.
+- Do not change the underlying data or values.
+- Preserve the existing page configuration.
+
+Please return:
+1. The complete updated visual.json.
+2. A summary of the properties changed.
+3. Any properties that Power BI does not support or that require manual formatting.
+
+Do not return partial JSON snippets. The output must be a valid, complete JSON file that can be used to replace the existing visual.json.
