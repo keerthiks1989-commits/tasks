@@ -1,0 +1,101 @@
+BD4 Net Rollover Ratio =
+AVERAGE(
+    'mvw_mscs_mrt_bd4snapshot'[net_rollover_ratio_month]
+)
+
+
+--------------------------------------------------------------------------------
+
+BD4 Net Rollover Ratio - Previous Month =
+VAR _SelectedMonth =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthStart]
+    )
+
+VAR _PreviousMonth =
+    EDATE(_SelectedMonth, -1)
+
+VAR _PreviousMonthKey =
+    YEAR(_PreviousMonth) * 100
+        + MONTH(_PreviousMonth)
+
+RETURN
+IF(
+    ISBLANK(_SelectedMonth),
+    BLANK(),
+    CALCULATE(
+        [BD4 Net Rollover Ratio],
+        REMOVEFILTERS('DimMonth_BD4'),
+        TREATAS(
+            {_PreviousMonthKey},
+            'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        )
+    )
+)
+
+
+---------------------------------------------------------------------------------------------
+
+BD4 Net Rollover Ratio - Change =
+VAR _Current =
+    [BD4 Net Rollover Ratio]
+
+VAR _Previous =
+    [BD4 Net Rollover Ratio - Previous Month]
+
+RETURN
+IF(
+    ISBLANK(_Current)
+        || ISBLANK(_Previous)
+        || _Previous = 0,
+    BLANK(),
+    DIVIDE(
+        _Current - _Previous,
+        ABS(_Previous)
+    )
+)
+
+----------------------------------------------------------------------
+
+BD4 Net Rollover Ratio - Change Label =
+VAR _Change =
+    [BD4 Net Rollover Ratio - Change]
+
+VAR _SelectedMonth =
+    SELECTEDVALUE(
+        'DimMonth_BD4'[MonthStart]
+    )
+
+VAR _PreviousMonth =
+    EDATE(_SelectedMonth, -1)
+
+RETURN
+IF(
+    ISBLANK(_Change)
+        || ISBLANK(_SelectedMonth),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        _Change > 0, "▲ ",
+        _Change < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(_Change), "0.0%")
+    & " vs "
+    & FORMAT(_PreviousMonth, "MMM-yy")
+)
+
+-------------------------------------------------------------------------------
+
+BD4 Net Rollover Ratio - Change Color =
+VAR _Change =
+    [BD4 Net Rollover Ratio - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(_Change), "#808080",
+    _Change > 0, "#008000",
+    _Change < 0, "#D32F2F",
+    "#808080"
+)
