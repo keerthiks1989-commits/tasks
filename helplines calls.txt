@@ -1,0 +1,128 @@
+
+Helpline Calls - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_behavioural'[callcount]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'mvw_mscs_mrt_behavioural'[monthkey]
+        )
+    )
+)
+
+
+-----------------------------------------------------------------------------------
+
+
+Helpline Calls - Start =
+VAR _StartMonth =
+    [Selected Start Month]
+
+VAR _MonthKey =
+    YEAR(_StartMonth) * 100
+        + MONTH(_StartMonth)
+
+RETURN
+IF(
+    ISBLANK(_StartMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_behavioural'[callcount]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'mvw_mscs_mrt_behavioural'[monthkey]
+        )
+    )
+)
+
+
+------------------------------------------------------------------------
+
+
+Helpline Calls - Change =
+VAR _EndCalls =
+    [Helpline Calls - End]
+
+VAR _StartCalls =
+    [Helpline Calls - Start]
+
+RETURN
+IF(
+    ISBLANK(_EndCalls)
+        || ISBLANK(_StartCalls)
+        || _StartCalls = 0,
+    BLANK(),
+    DIVIDE(
+        _EndCalls - _StartCalls,
+        ABS(_StartCalls)
+    )
+)
+
+
+------------------------------------------------------------------------------
+
+
+Helpline Calls - Change Label =
+VAR _Change =
+    [Helpline Calls - Change]
+
+RETURN
+IF(
+    ISBLANK(_Change),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        _Change > 0, "▲ ",
+        _Change < 0, "▼ ",
+        "● "
+    )
+        & FORMAT(ABS(_Change), "0.0%")
+        & " vs Start Month"
+)
+
+
+-----------------------------------------------------------------------
+
+
+Helpline Calls - Change Color =
+VAR _Change =
+    [Helpline Calls - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(_Change), "#808080",
+    _Change > 0, "#008000",
+    _Change < 0, "#D32F2F",
+    "#808080"
+)
+
+
+-----------------------------------------------------------------------------------
+
+
+SELECT
+    monthkey,
+    SUM(callcount) AS total_helpline_calls
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_behavioural
+WHERE monthkey IN (202406, 202505)
+GROUP BY monthkey
+ORDER BY monthkey;
