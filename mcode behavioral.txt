@@ -1,0 +1,65 @@
+
+let
+    // Power Query parameters
+    DatabricksSource = pDatabricksSource,
+    DatabricksWarehousePath = pDatabricksWarehousePath,
+    DatabricksCatalog = pDatabricksCatalog,
+    DatabricksSchema = pDatabricksSchema,
+    DatabricksView = pDatabricksView,
+
+    // Connect to Databricks
+    Source =
+        DatabricksMultiCloud.Catalogs(
+            DatabricksSource,
+            DatabricksWarehousePath,
+            [
+                Catalog = DatabricksCatalog,
+                Database = null,
+                QueryTags = null,
+                EnableAutomaticProxyDiscovery = null,
+                Implementation = "2.0"
+            ]
+        ),
+
+    // Navigate to Catalog
+    CatalogData =
+        Source{
+            [
+                Name = DatabricksCatalog,
+                Kind = "Catalog"
+            ]
+        }[Data],
+
+    // Navigate to Schema
+    SchemaData =
+        CatalogData{
+            [
+                Name = DatabricksSchema,
+                Kind = "Schema"
+            ]
+        }[Data],
+
+    // Find the view by name, without depending on Kind
+    MatchingView =
+        Table.SelectRows(
+            SchemaData,
+            each
+                Text.Equals(
+                    Text.From([Name]),
+                    Text.From(DatabricksView),
+                    Comparer.OrdinalIgnoreCase
+                )
+        ),
+
+    // Return the selected view
+    ViewData =
+        if Table.RowCount(MatchingView) = 0 then
+            error
+                "View not found: "
+                & DatabricksView
+                & ". Please verify the Databricks schema and view parameter."
+        else
+            MatchingView{0}[Data]
+
+in
+    ViewData
