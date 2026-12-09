@@ -1,0 +1,93 @@
+
+Insurance Covered - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[insurance_covered_account_flag]
+            = TRUE(),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+)
+
+------------------------------------------------------------------------------
+
+
+Insurance Eligible Accounts - End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+)
+
+---------------------------------------------------------------------------------
+
+
+Insurance Coverage % - End =
+DIVIDE(
+    [Insurance Covered - End],
+    [Insurance Eligible Accounts - End]
+)
+
+-----------------------------------------------------------------------------
+
+
+SELECT
+    monthkey,
+
+    COUNT(DISTINCT
+        CASE
+            WHEN insurance_covered_account_flag = TRUE
+            THEN accountid
+        END
+    ) AS insurance_covered_accounts,
+
+    COUNT(DISTINCT accountid)
+        AS total_accounts,
+
+    COUNT(DISTINCT
+        CASE
+            WHEN insurance_covered_account_flag IS NULL
+            THEN accountid
+        END
+    ) AS accounts_with_blank_flag
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.vw_factaccountfundmonth
+
+WHERE monthkey = 202412
+
+GROUP BY monthkey;
