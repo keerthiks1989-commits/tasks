@@ -1,0 +1,87 @@
+SELECT
+    monthkey,
+    CAST(beneficiary_set_count_flag AS STRING)
+        AS beneficiary_flag,
+    COUNT(*) AS total_rows,
+    COUNT(DISTINCT accountid) AS distinct_accounts
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.vw_factaccountfundmonth
+WHERE monthkey = 202412
+GROUP BY
+    monthkey,
+    CAST(beneficiary_set_count_flag AS STRING)
+ORDER BY beneficiary_flag;
+
+-------------------------------------------------------------------------------------------
+
+SELECT
+    monthkey,
+    COUNT(DISTINCT accountid) AS total_distinct_accounts
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.vw_factaccountfundmonth
+WHERE monthkey = 202412
+GROUP BY monthkey;
+
+--------------------------------------------------------------------------------------------------
+
+Beneficiary Set - End =
+VAR EndMonth =
+    [Selected End Month]
+
+VAR MonthKey =
+    YEAR(EndMonth) * 100
+        + MONTH(EndMonth)
+
+RETURN
+IF(
+    ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[beneficiary_set_count_flag]
+            = TRUE(),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+)
+
+-----------------------------------------------------------------------------------
+
+Beneficiary Eligible Accounts - End =
+VAR EndMonth =
+    [Selected End Month]
+
+VAR MonthKey =
+    YEAR(EndMonth) * 100
+        + MONTH(EndMonth)
+
+RETURN
+IF(
+    ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+)
+
+------------------------------------------------------------------------------------
+
+Beneficiary Compliance % - End =
+DIVIDE(
+    [Beneficiary Set - End],
+    [Beneficiary Eligible Accounts - End]
+)
