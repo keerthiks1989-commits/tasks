@@ -1,0 +1,37 @@
+
+BD4 Active Accounts - Previous 12M =
+VAR _SelectedMonth =
+    SELECTEDVALUE('DimMonth_BD4'[MonthStart])
+
+VAR _ComparisonMonth =
+    EDATE(_SelectedMonth, -12)
+
+VAR _ComparisonMonthKey =
+    YEAR(_ComparisonMonth) * 100
+        + MONTH(_ComparisonMonth)
+
+RETURN
+IF(
+    ISBLANK(_SelectedMonth),
+    BLANK(),
+    CALCULATE(
+        [BD4 Active Accounts],
+        REMOVEFILTERS('DimMonth_BD4'),
+        REMOVEFILTERS(
+            'mvw_mscs_mrt_bd4snapshot'[monthkey]
+        ),
+        'mvw_mscs_mrt_bd4snapshot'[monthkey]
+            = _ComparisonMonthKey
+    )
+)
+
+
+---------------------------------------------------------------------------
+
+
+BD4 Active Accounts Variance =
+[BD4 Active Accounts]
+    - [BD4 Active Accounts - Previous 12M]
+
+-----------------------------------------------------------------------------
+
