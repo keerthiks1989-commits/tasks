@@ -1,0 +1,63 @@
+
+Outcome Calls - Selected Period =
+VAR StartMonth =
+    [Selected Start Month]
+
+VAR EndMonth =
+    [Selected End Month]
+
+VAR StartMonthKey =
+    IF(
+        NOT ISBLANK(StartMonth),
+        YEAR(StartMonth) * 100
+            + MONTH(StartMonth)
+    )
+
+VAR EndMonthKey =
+    IF(
+        NOT ISBLANK(EndMonth),
+        YEAR(EndMonth) * 100
+            + MONTH(EndMonth)
+    )
+
+RETURN
+IF(
+    ISBLANK(StartMonth)
+        || ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_behavioural'[callcount]
+        ),
+        REMOVEFILTERS('Calendar'),
+        FILTER(
+            ALL(
+                'mvw_mscs_mrt_behavioural'[monthkey]
+            ),
+            'mvw_mscs_mrt_behavioural'[monthkey]
+                >= StartMonthKey
+                &&
+            'mvw_mscs_mrt_behavioural'[monthkey]
+                <= EndMonthKey
+        )
+    )
+)
+
+-----------------------------------------------------------------------------------
+
+
+SELECT
+    outcomedescription,
+    SUM(callcount) AS outcome_calls
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_behavioural
+
+WHERE monthkey BETWEEN 202411 AND 202412
+    AND outcomedescription IS NOT NULL
+
+GROUP BY outcomedescription
+
+ORDER BY outcome_calls DESC
+
+LIMIT 5;
