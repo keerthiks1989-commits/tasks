@@ -1,0 +1,95 @@
+
+Inquiry Calls - Selected Period =
+VAR StartMonth =
+    [Selected Start Month]
+
+VAR EndMonth =
+    [Selected End Month]
+
+VAR StartMonthKey =
+    YEAR(StartMonth) * 100
+        + MONTH(StartMonth)
+
+VAR EndMonthKey =
+    YEAR(EndMonth) * 100
+        + MONTH(EndMonth)
+
+RETURN
+IF(
+    ISBLANK(StartMonth)
+        || ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'mvw_mscs_mrt_behavioural'[callcount]
+        ),
+        REMOVEFILTERS('Calendar'),
+        FILTER(
+            ALL(
+                'mvw_mscs_mrt_behavioural'[monthkey]
+            ),
+            'mvw_mscs_mrt_behavioural'[monthkey]
+                >= StartMonthKey
+                &&
+            'mvw_mscs_mrt_behavioural'[monthkey]
+                <= EndMonthKey
+        )
+    )
+)
+
+
+-----------------------------------------------------------------
+
+
+Inquiry Types % of Total Calls =
+VAR InquiryCalls =
+    [Inquiry Calls - Selected Period]
+
+VAR TotalCalls =
+    CALCULATE(
+        [Inquiry Calls - Selected Period],
+        REMOVEFILTERS(
+            'mvw_mscs_mrt_behavioural'[inquirydescription]
+        )
+    )
+
+RETURN
+DIVIDE(
+    InquiryCalls,
+    TotalCalls
+)
+
+----------------------------------------------------------------------------
+
+
+WITH InquiryCounts AS
+(
+    SELECT
+        inquirydescription,
+        SUM(callcount) AS inquiry_calls
+    FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_behavioural
+    WHERE monthkey BETWEEN 202411 AND 202412
+    GROUP BY inquirydescription
+),
+
+TotalCalls AS
+(
+    SELECT
+        SUM(callcount) AS total_calls
+    FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_behavioural
+    WHERE monthkey BETWEEN 202411 AND 202412
+)
+
+SELECT
+    i.inquirydescription,
+    i.inquiry_calls,
+    ROUND(
+        100.0 * i.inquiry_calls / t.total_calls,
+        1
+    ) AS percentage_of_total
+FROM InquiryCounts i
+CROSS JOIN TotalCalls t
+WHERE i.inquirydescription IS NOT NULL
+ORDER BY i.inquiry_calls DESC
+LIMIT 5;
