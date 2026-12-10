@@ -1,0 +1,127 @@
+Beneficiary Set - End =
+VAR EndMonth =
+    [Selected End Month]
+
+VAR MonthKey =
+    IF(
+        NOT ISBLANK(EndMonth),
+        YEAR(EndMonth) * 100
+            + MONTH(EndMonth)
+    )
+
+RETURN
+IF(
+    ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[beneficiary_set_count_flag]
+            = TRUE(),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+)
+
+--------------------------------------------------------------------------
+
+Beneficiary Set - Start =
+VAR StartMonth =
+    [Selected Start Month]
+
+VAR MonthKey =
+    IF(
+        NOT ISBLANK(StartMonth),
+        YEAR(StartMonth) * 100
+            + MONTH(StartMonth)
+    )
+
+RETURN
+IF(
+    ISBLANK(StartMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[beneficiary_set_count_flag]
+            = TRUE(),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+)
+
+-----------------------------------------------------------------------------------------
+
+Beneficiary Set - Change =
+VAR EndValue =
+    [Beneficiary Set - End]
+
+VAR StartValue =
+    [Beneficiary Set - Start]
+
+RETURN
+IF(
+    ISBLANK(EndValue)
+        || ISBLANK(StartValue)
+        || StartValue = 0,
+    BLANK(),
+    DIVIDE(
+        EndValue - StartValue,
+        ABS(StartValue)
+    )
+)
+
+-------------------------------------------------------
+
+Beneficiary Set - Change Label =
+VAR ChangeValue =
+    [Beneficiary Set - Change]
+
+VAR StartMonth =
+    [Selected Start Month]
+
+RETURN
+IF(
+    ISBLANK(ChangeValue)
+        || ISBLANK(StartMonth),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        ChangeValue > 0, "▲ ",
+        ChangeValue < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(ChangeValue), "0.0%")
+    & " vs "
+    & FORMAT(StartMonth, "MMM-yy")
+)
+
+-----------------------------------------------------------------------------
+
+Beneficiary Set - Change Color =
+VAR ChangeValue =
+    [Beneficiary Set - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(ChangeValue), "#808080",
+    ChangeValue > 0, "#008000",
+    ChangeValue < 0, "#D32F2F",
+    "#808080"
+)
+
+-------------------------------------------------------------------------------------
+
