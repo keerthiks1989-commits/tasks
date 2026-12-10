@@ -1,0 +1,16 @@
+Inquiry Type Legend Color =
+VAR InquiryType =
+    SELECTEDVALUE(
+        'mvw_mscs_mrt_behavioural'[inquirydescription]
+    )
+
+RETURN
+SWITCH(
+    InquiryType,
+    "Benefit Payment / Choice / Portability", "#0B2850",
+    "Fund General Info", "#164B91",
+    "Financial Adviser Contact", "#2878D8",
+    "Member Online Access", "#5799E8",
+    "Campaign 3", "#A3C5ED",
+    "#808080"
+)
