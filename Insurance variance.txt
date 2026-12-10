@@ -1,0 +1,83 @@
+Insurance Covered - Start =
+VAR _StartMonth =
+    [Selected Start Month]
+
+VAR _MonthKey =
+    YEAR(_StartMonth) * 100
+        + MONTH(_StartMonth)
+
+RETURN
+IF(
+    ISBLANK(_StartMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[insurance_covered_account_flag]
+            = TRUE(),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+)
+
+----------------------------------------------------------------------------
+
+Insurance Covered - Change =
+VAR _End =
+    [Insurance Covered - End]
+
+VAR _Start =
+    [Insurance Covered - Start]
+
+RETURN
+IF(
+    ISBLANK(_End)
+        || ISBLANK(_Start)
+        || _Start = 0,
+    BLANK(),
+    DIVIDE(
+        _End - _Start,
+        ABS(_Start)
+    )
+)
+
+--------------------------------------------------------------------------
+
+Insurance Covered - Change Label =
+VAR _Change =
+    [Insurance Covered - Change]
+
+RETURN
+IF(
+    ISBLANK(_Change),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        _Change > 0, "▲ ",
+        _Change < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(_Change), "0.0%")
+    & " vs Start Month"
+)
+
+------------------------------------------------------------------------------
+
+Insurance Covered - Change Color =
+VAR _Change =
+    [Insurance Covered - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(_Change), "#808080",
+    _Change > 0, "#008000",
+    _Change < 0, "#D32F2F",
+    "#808080"
+)
