@@ -1,0 +1,162 @@
+Insurance Coverage % - End =
+VAR EndMonth =
+    [Selected End Month]
+
+VAR MonthKey =
+    IF(
+        NOT ISBLANK(EndMonth),
+        YEAR(EndMonth) * 100
+            + MONTH(EndMonth)
+    )
+
+VAR CoveredAccounts =
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[insurance_covered_account_flag]
+            = TRUE(),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+
+VAR EligibleAccounts =
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+
+RETURN
+IF(
+    ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    DIVIDE(
+        CoveredAccounts,
+        EligibleAccounts
+    )
+)
+
+-------------------------------------------------------------------
+
+Insurance Coverage % - Start =
+VAR StartMonth =
+    [Selected Start Month]
+
+VAR MonthKey =
+    IF(
+        NOT ISBLANK(StartMonth),
+        YEAR(StartMonth) * 100
+            + MONTH(StartMonth)
+    )
+
+VAR CoveredAccounts =
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[insurance_covered_account_flag]
+            = TRUE(),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+
+VAR EligibleAccounts =
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+
+RETURN
+IF(
+    ISBLANK(StartMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    DIVIDE(
+        CoveredAccounts,
+        EligibleAccounts
+    )
+)
+
+=======================================================================
+
+Insurance Coverage % - Change =
+VAR EndValue =
+    [Insurance Coverage % - End]
+
+VAR StartValue =
+    [Insurance Coverage % - Start]
+
+RETURN
+IF(
+    ISBLANK(EndValue)
+        || ISBLANK(StartValue)
+        || StartValue = 0,
+    BLANK(),
+    DIVIDE(
+        EndValue - StartValue,
+        ABS(StartValue)
+    )
+)
+
+-------------------------------------------------------------------------------
+
+Insurance Coverage % - Change Label =
+VAR ChangeValue =
+    [Insurance Coverage % - Change]
+
+VAR StartMonth =
+    [Selected Start Month]
+
+RETURN
+IF(
+    ISBLANK(ChangeValue)
+        || ISBLANK(StartMonth),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        ChangeValue > 0, "▲ ",
+        ChangeValue < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(ChangeValue), "0.0%")
+    & " vs "
+    & FORMAT(StartMonth, "MMM-yy")
+)
+
+-----------------------------------------------------
+
+Insurance Coverage % - Change Color =
+VAR ChangeValue =
+    [Insurance Coverage % - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(ChangeValue), "#808080",
+    ChangeValue > 0, "#008000",
+    ChangeValue < 0, "#D32F2F",
+    "#808080"
+)
