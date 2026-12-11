@@ -1,0 +1,150 @@
+Investment Switches - End =
+VAR EndMonth =
+    [Selected End Month]
+
+VAR MonthKey =
+    IF(
+        NOT ISBLANK(EndMonth),
+        YEAR(EndMonth) * 100
+            + MONTH(EndMonth)
+    )
+
+RETURN
+IF(
+    ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'vw_factaccountfundmonth'[switchcount]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+-----------------------------------------------------------------------------
+
+Investment Switches - Start =
+VAR StartMonth =
+    [Selected Start Month]
+
+VAR MonthKey =
+    IF(
+        NOT ISBLANK(StartMonth),
+        YEAR(StartMonth) * 100
+            + MONTH(StartMonth)
+    )
+
+RETURN
+IF(
+    ISBLANK(StartMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'vw_factaccountfundmonth'[switchcount]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+--------------------------------------------------------------------------------
+
+Investment Switches - Change =
+VAR EndValue =
+    [Investment Switches - End]
+
+VAR StartValue =
+    [Investment Switches - Start]
+
+RETURN
+IF(
+    ISBLANK(EndValue)
+        || ISBLANK(StartValue)
+        || StartValue = 0,
+    BLANK(),
+    DIVIDE(
+        EndValue - StartValue,
+        ABS(StartValue)
+    )
+)
+
+-------------------------------------------------------------------------------------
+
+Investment Switches - Change Label =
+VAR ChangeValue =
+    [Investment Switches - Change]
+
+RETURN
+IF(
+    ISBLANK(ChangeValue),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        ChangeValue > 0, "▲ ",
+        ChangeValue < 0, "▼ ",
+        "● "
+    )
+    & FORMAT(ABS(ChangeValue), "0.0%")
+    & " activity"
+)
+
+----------------------------------------------------------------------------
+
+Investment Switches - Change Color =
+VAR ChangeValue =
+    [Investment Switches - Change]
+
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(ChangeValue), "#808080",
+    ChangeValue > 0, "#008000",
+    ChangeValue < 0, "#D32F2F",
+    "#808080"
+)
+
+--------------------------------------------------------------------------
+
+
+SELECT
+    monthkey,
+
+    COUNT(*) AS total_rows,
+
+    COUNT(DISTINCT accountid) AS distinct_accounts,
+
+    SUM(COALESCE(switchcount, 0))
+        AS total_switches,
+
+    SUM(
+        CASE
+            WHEN switchcount > 0 THEN 1
+            ELSE 0
+        END
+    ) AS rows_with_switches,
+
+    SUM(
+        CASE
+            WHEN switchcount IS NULL THEN 1
+            ELSE 0
+        END
+    ) AS null_switchcount_rows,
+
+    MAX(switchcount) AS max_switchcount
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey IN (202411, 202412)
+
+GROUP BY monthkey
+
+ORDER BY monthkey;
