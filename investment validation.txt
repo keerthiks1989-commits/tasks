@@ -1,0 +1,89 @@
+SELECT
+    COUNT(*) AS total_rows,
+
+    COUNT(switchcount) AS populated_switchcount_rows,
+
+    SUM(COALESCE(switchcount, 0))
+        AS total_switches,
+
+    SUM(
+        CASE
+            WHEN switchcount > 0 THEN 1
+            ELSE 0
+        END
+    ) AS rows_with_switches,
+
+    SUM(
+        CASE
+            WHEN switchcount IS NULL THEN 1
+            ELSE 0
+        END
+    ) AS null_switchcount_rows,
+
+    MIN(switchcount) AS min_switchcount,
+
+    MAX(switchcount) AS max_switchcount
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey IN (202411, 202412);
+
+--------------------------------------------------------------------------------------
+
+SELECT
+    monthkey,
+    accountid,
+    switchcount
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey IN (202411, 202412)
+    AND switchcount > 0
+
+ORDER BY monthkey
+
+LIMIT 50;
+
+-------------------------------------------------------------------------------
+
+SELECT
+    monthkey,
+    COUNT(*) AS total_rows,
+    COUNT(switchcount) AS populated_rows,
+    SUM(COALESCE(switchcount, 0)) AS total_switches,
+    MAX(switchcount) AS max_switchcount
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+GROUP BY monthkey
+ORDER BY monthkey;
+
+----------------------------------------------------------------------------------------
+
+Investment Switches - End =
+VAR EndMonth =
+    [Selected End Month]
+
+VAR MonthKey =
+    IF(
+        NOT ISBLANK(EndMonth),
+        YEAR(EndMonth) * 100
+            + MONTH(EndMonth)
+    )
+
+RETURN
+IF(
+    ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        SUM(
+            'vw_factaccountfundmonth'[switchcount]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
