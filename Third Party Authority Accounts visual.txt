@@ -1,0 +1,66 @@
+Third Party Authority Accounts - End =
+VAR EndMonth =
+    [Selected End Month]
+
+VAR MonthKey =
+    IF(
+        NOT ISBLANK(EndMonth),
+        YEAR(EndMonth) * 100
+            + MONTH(EndMonth)
+    )
+
+RETURN
+IF(
+    ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] <> BLANK()
+    )
+)
+
+---------------------------------------------------------------------------------
+
+Third Party Authority Status % - End =
+VAR StatusAccounts =
+    [Third Party Authority Accounts - End]
+
+VAR TotalAccounts =
+    CALCULATE(
+        [Third Party Authority Accounts - End],
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[third_party_authority_status]
+        )
+    )
+
+RETURN
+DIVIDE(
+    StatusAccounts,
+    TotalAccounts
+)
+
+-----------------------------------------------------------------------------------------
+
+SELECT
+    monthkey,
+    third_party_authority_status,
+    COUNT(DISTINCT accountid) AS total_accounts
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey = 202412
+
+GROUP BY
+    monthkey,
+    third_party_authority_status
+
+ORDER BY
+    third_party_authority_status;
