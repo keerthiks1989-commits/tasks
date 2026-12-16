@@ -1,0 +1,146 @@
+Investment Activity - Total Accounts =
+VAR _SelectedMonth =
+    SELECTEDVALUE('End_Month'[End_Month])
+
+VAR _MonthKey =
+    YEAR(_SelectedMonth) * 100
+        + MONTH(_SelectedMonth)
+
+RETURN
+IF(
+    ISBLANK(_SelectedMonth),
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+--------------------------------------------------------------------------------------------------------
+
+Investment Activity - Made Switches =
+VAR _SelectedMonth =
+    SELECTEDVALUE('End_Month'[End_Month])
+
+VAR _MonthKey =
+    YEAR(_SelectedMonth) * 100
+        + MONTH(_SelectedMonth)
+
+VAR _AccountActivity =
+    CALCULATETABLE(
+        SUMMARIZE(
+            'vw_factaccountfundmonth',
+            'vw_factaccountfundmonth'[accountid],
+            "AccountSwitches",
+                SUM(
+                    'vw_factaccountfundmonth'[switchcount]
+                )
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_SelectedMonth),
+    BLANK(),
+    COUNTROWS(
+        FILTER(
+            _AccountActivity,
+            COALESCE([AccountSwitches], 0) > 0
+        )
+    )
+)
+
+------------------------------------------------------------------------------------------------------------
+
+Investment Activity - No Activity =
+VAR _Total =
+    [Investment Activity - Total Accounts]
+
+VAR _Made =
+    [Investment Activity - Made Switches]
+
+RETURN
+IF(
+    ISBLANK(_Total),
+    BLANK(),
+    _Total - _Made
+)
+
+------------------------------------------------------------------------------------------------------------
+
+Investment Activity - Made Switches % =
+DIVIDE(
+    [Investment Activity - Made Switches],
+    [Investment Activity - Total Accounts]
+)
+
+---------------------------------------------------------------
+
+Investment Activity - No Activity % =
+DIVIDE(
+    [Investment Activity - No Activity],
+    [Investment Activity - Total Accounts]
+)
+
+-----------------------------------------------
+
+WITH AccountActivity AS
+(
+    SELECT
+        monthkey,
+        accountid,
+        SUM(COALESCE(switchcount, 0))
+            AS account_switches
+    FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+    WHERE monthkey = 202412
+    GROUP BY
+        monthkey,
+        accountid
+)
+
+SELECT
+    monthkey,
+
+    COUNT(*) AS total_accounts,
+
+    SUM(
+        CASE
+            WHEN account_switches > 0 THEN 1
+            ELSE 0
+        END
+    ) AS made_switches,
+
+    SUM(
+        CASE
+            WHEN account_switches <= 0 THEN 1
+            ELSE 0
+        END
+    ) AS no_activity,
+
+    ROUND(
+        100.0 * SUM(
+            CASE WHEN account_switches > 0 THEN 1 ELSE 0 END
+        ) / NULLIF(COUNT(*), 0),
+        2
+    ) AS made_switches_pct,
+
+    ROUND(
+        100.0 * SUM(
+            CASE WHEN account_switches <= 0 THEN 1 ELSE 0 END
+        ) / NULLIF(COUNT(*), 0),
+        2
+    ) AS no_activity_pct
+
+FROM AccountActivity
+GROUP BY monthkey;
