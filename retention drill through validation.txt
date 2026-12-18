@@ -1,0 +1,33 @@
+Debug Retained Accounts =
+VAR _endmonth = [Selected End Month]
+VAR _monthkey =
+    YEAR(_endmonth) * 100 + MONTH(_endmonth)
+RETURN
+CALCULATE(
+    DISTINCTCOUNT(
+        'vw_factaccountfundmonth'[accountid]
+    ),
+    'vw_factaccountfundmonth'[monthkey] = _monthkey,
+    'vw_factaccountfundmonth'[retention_category] = "Retained"
+)
+
+------------------------------------------------------------------------------------
+
+Debug Churned Accounts =
+VAR _endmonth = [Selected End Month]
+VAR _monthkey =
+    YEAR(_endmonth) * 100 + MONTH(_endmonth)
+RETURN
+CALCULATE(
+    DISTINCTCOUNT(
+        'vw_factaccountfundmonth'[accountid]
+    ),
+    'vw_factaccountfundmonth'[monthkey] = _monthkey,
+    'vw_factaccountfundmonth'[retention_category] = "Churned"
+)
+
+------------------------------------------------------------------------------------
+
+Debug Total Retention Accounts =
+[Debug Retained Accounts]
+    + [Debug Churned Accounts]
