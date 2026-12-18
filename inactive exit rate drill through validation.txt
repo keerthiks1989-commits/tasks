@@ -1,0 +1,40 @@
+Debug IE Inactive Exited Accounts End =
+VAR _EndMonth = [Selected End Month]
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+RETURN
+CALCULATE(
+    [Inactive Exited Accounts R12],
+    REMOVEFILTERS('Calendar'),
+    TREATAS(
+        {_MonthKey},
+        'vw_factaccountfundmonth'[monthkey]
+    )
+)
+
+-----------------------------------------------------------------------
+
+Debug IE Total Exited Accounts End =
+VAR _EndMonth = [Selected End Month]
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+RETURN
+CALCULATE(
+    [Total Exited Accounts R12],
+    REMOVEFILTERS('Calendar'),
+    TREATAS(
+        {_MonthKey},
+        'vw_factaccountfundmonth'[monthkey]
+    )
+)
+
+------------------------------------------------------------------
+
+Debug IE Reconciliation =
+DIVIDE(
+    [Debug IE Inactive Exited Accounts End],
+    [Debug IE Total Exited Accounts End]
+)
+
