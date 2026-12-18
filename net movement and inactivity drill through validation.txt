@@ -1,0 +1,164 @@
+Debug Opening Accounts End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        [Opening Accounts Monthly - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+----------------------------------------------------------------------------
+
+Debug Joined Accounts End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        [Joined Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+--------------------------------------------------------------------------------
+
+Debug Exited Accounts End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        [Exited Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+----------------------------------------------------------------------
+
+Debug Exited Accounts End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        [Exited Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+----------------------------------------------------------------------------
+
+Debug Inactive Exited Accounts End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        [Inactive Exited Accounts R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+---------------------------------------------------
+
+Debug Total Exited Accounts End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        [Total Exited Accounts R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+--------------------------------------------------------------------------
+
+Debug Inactivity Exit Rate End =
+VAR _InactiveExited =
+    [Debug Inactive Exited Accounts End]
+
+VAR _TotalExited =
+    [Debug Total Exited Accounts End]
+
+RETURN
+IF(
+    ISBLANK(_TotalExited)
+        || _TotalExited <= 0,
+    BLANK(),
+    DIVIDE(
+        COALESCE(_InactiveExited, 0),
+        _TotalExited
+    )
+)
+
+---------------------------------------------------------------------------
+
