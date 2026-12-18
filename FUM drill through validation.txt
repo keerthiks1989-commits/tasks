@@ -1,0 +1,62 @@
+Debug Opening FUM End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        [Opening FUM R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+---------------------------------------------
+Debug Exited FUM End =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth),
+    BLANK(),
+    CALCULATE(
+        [Cohort Exited FUM R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+------------------------------------------------------------------------
+
+Debug FUM Retention Reconciliation =
+VAR _Opening =
+    [Debug Opening FUM End]
+
+VAR _Exited =
+    [Debug Exited FUM End]
+
+RETURN
+IF(
+    ISBLANK(_Opening)
+        || _Opening <= 0
+        || ISBLANK(_Exited),
+    BLANK(),
+    1 - DIVIDE(_Exited, _Opening)
+)
