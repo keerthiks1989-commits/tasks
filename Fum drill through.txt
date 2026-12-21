@@ -1,0 +1,91 @@
+
+FUM Retention Drillthrough Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _RowMonthKey =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[monthkey]
+    )
+
+VAR _FundID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[fundid]
+    )
+
+VAR _OpeningFUM =
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'[fund_opening_fum_r12]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    IF(
+        _RowMonthKey = _MonthKey
+            && NOT ISBLANK(_FundID)
+            && COALESCE(_OpeningFUM, 0) > 0,
+        1,
+        BLANK()
+    )
+)
+
+
+------------------------------------------------------------------------------
+
+Drillthrough View =
+DATATABLE(
+    "View", STRING,
+    {
+        {"Active Accounts"},
+        {"Accounts at Risk"},
+        {"Account Retention"},
+        {"FUM Retention"}
+    }
+)
+--------------------------------------------------------------------------------
+
+
+Detail Drillthrough Flag =
+VAR _selectedview =
+    SELECTEDVALUE(
+        'Drillthrough View'[View],
+        "Active Accounts"
+    )
+
+RETURN
+SWITCH(
+    _selectedview,
+
+    "Active Accounts",
+        [Active Account Drillthrough Flag],
+
+    "Accounts at Risk",
+        [At Risk drillthrough flag],
+
+    "Account Retention",
+        [Account Retention drillthrough Flag],
+
+    "FUM Retention",
+        [FUM Retention Drillthrough Flag],
+
+    BLANK()
+)
+
+
+-------------------------------------------------------------------------------
+
+
