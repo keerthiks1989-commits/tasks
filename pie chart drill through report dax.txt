@@ -1,0 +1,82 @@
+
+Churn Risk Distribution Drillthrough Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _HasRiskBandFilter =
+    ISFILTERED(
+        'vw_factaccountfundmonth'[risk_band]
+    )
+
+VAR _RowsAtEndMonth =
+    CALCULATE(
+        COUNTROWS('vw_factaccountfundmonth'),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    IF(
+        _HasRiskBandFilter
+            && _RowsAtEndMonth > 0,
+        1,
+        BLANK()
+    )
+)
+
+
+-----------------------------------------------------------------------------------
+
+
+Detail Drillthrough Flag =
+VAR _selectedview =
+    SELECTEDVALUE(
+        'Drillthrough View'[View],
+        "Active Accounts"
+    )
+
+VAR _IsChurnRisk =
+    ISFILTERED(
+        'vw_factaccountfundmonth'[risk_band]
+    )
+
+RETURN
+IF(
+    _IsChurnRisk,
+    [Churn Risk Distribution Drillthrough Flag],
+
+    SWITCH(
+        _selectedview,
+
+        "Active Accounts",
+            [Active Account Drillthrough Flag],
+
+        "Accounts at Risk",
+            [At Risk drillthrough flag],
+
+        "Account Retention",
+            [Account Retention drillthrough Flag],
+
+        "FUM Retention",
+            [FUM Retention Drillthrough Flag],
+
+        "Net Movement Accounts",
+            [Net Movement Accounts Drillthrough Flag],
+
+        "Inactive Exit Rate",
+            [Inactive Exit Rate Drillthrough Flag],
+
+        BLANK()
+    )
+)
