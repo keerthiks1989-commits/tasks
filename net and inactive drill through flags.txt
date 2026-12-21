@@ -1,0 +1,152 @@
+
+Net Movement Accounts Drillthrough Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _RowMonthKey =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[monthkey]
+    )
+
+VAR _FundID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[fundid]
+    )
+
+VAR _Joined =
+    CALCULATE(
+        [Joined Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _Exited =
+    CALCULATE(
+        [Exited Accounts R12 - Fund],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    IF(
+        _RowMonthKey = _MonthKey
+            && NOT ISBLANK(_FundID)
+            && (
+                COALESCE(_Joined, 0) > 0
+                || COALESCE(_Exited, 0) > 0
+            ),
+        1,
+        BLANK()
+    )
+)
+
+
+----------------------------------------------------------------------------------
+
+
+Inactive Exit Rate Drillthrough Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _RowMonthKey =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[monthkey]
+    )
+
+VAR _FundID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[fundid]
+    )
+
+VAR _InactiveExited =
+    CALCULATE(
+        [Inactive Exited Accounts R12],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    IF(
+        _RowMonthKey = _MonthKey
+            && NOT ISBLANK(_FundID)
+            && COALESCE(_InactiveExited, 0) > 0,
+        1,
+        BLANK()
+    )
+)
+
+-----------------------------------------------------------------------------------
+
+Drillthrough View =
+DATATABLE(
+    "View", STRING,
+    {
+        {"Active Accounts"},
+        {"Accounts at Risk"},
+        {"Account Retention"},
+        {"FUM Retention"},
+        {"Net Movement Accounts"},
+        {"Inactive Exit Rate"}
+    }
+)
+
+----------------------------------------------------------------------------------------
+
+Detail Drillthrough Flag =
+VAR _selectedview =
+    SELECTEDVALUE(
+        'Drillthrough View'[View],
+        "Active Accounts"
+    )
+
+RETURN
+SWITCH(
+    _selectedview,
+
+    "Active Accounts",
+        [Active Account Drillthrough Flag],
+
+    "Accounts at Risk",
+        [At Risk drillthrough flag],
+
+    "Account Retention",
+        [Account Retention drillthrough Flag],
+
+    "FUM Retention",
+        [FUM Retention Drillthrough Flag],
+
+    "Net Movement Accounts",
+        [Net Movement Accounts Drillthrough Flag],
+
+    "Inactive Exit Rate",
+        [Inactive Exit Rate Drillthrough Flag],
+
+    BLANK()
+)
+
+
