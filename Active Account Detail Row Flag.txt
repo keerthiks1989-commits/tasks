@@ -1,0 +1,40 @@
+
+Active Account Detail Row Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _EndMonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _AccountID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountid]
+    )
+
+VAR _RowStatus =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountstatus]
+    )
+
+VAR _MatchingRows =
+    CALCULATE(
+        COUNTROWS('vw_factaccountfundmonth'),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] = _AccountID,
+        'vw_factaccountfundmonth'[monthkey] = _EndMonthKey,
+        'vw_factaccountfundmonth'[accountstatus] = _RowStatus
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_AccountID)
+        && NOT ISBLANK(_EndMonth)
+        && _RowStatus = "Active"
+        && _MatchingRows > 0,
+    1,
+    0
+)
