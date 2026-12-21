@@ -1,0 +1,111 @@
+New Accounts Drillthrough Flag =
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+VAR _FundJoined =
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'[fund_joined_accounts_month]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_AxisMonth),
+    BLANK(),
+    IF(
+        COALESCE(_FundJoined, 0) > 0,
+        1,
+        BLANK()
+    )
+)
+
+------------------------------------------------------------------------------
+Exited Accounts Drillthrough Flag =
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+VAR _FundExited =
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'[fund_exited_accounts_month]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_AxisMonth),
+    BLANK(),
+    IF(
+        COALESCE(_FundExited, 0) > 0,
+        1,
+        BLANK()
+    )
+)
+
+-------------------------------------------------------------------------------------------
+
+Net Movement Drillthrough Flag =
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+VAR _FundJoined =
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'[fund_joined_accounts_month]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _FundExited =
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'[fund_exited_accounts_month]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _NetMovement =
+    COALESCE(_FundJoined, 0)
+        - COALESCE(_FundExited, 0)
+
+RETURN
+IF(
+    ISBLANK(_AxisMonth),
+    BLANK(),
+    IF(
+        _NetMovement <> 0,
+        1,
+        BLANK()
+    )
+)
