@@ -1,0 +1,65 @@
+
+New Accounts Drillthrough Flag =
+VAR _AccountID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountid]
+    )
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+VAR _PreviousMonthKey =
+    YEAR(EOMONTH(_AxisMonth, -1)) * 100
+        + MONTH(EOMONTH(_AxisMonth, -1))
+
+VAR _CurrentAccounts =
+    CALCULATETABLE(
+        VALUES('vw_factaccountfundmonth'[accountid]),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+        REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountstatus] = "Active"
+    )
+
+VAR _PreviousAccounts =
+    CALCULATETABLE(
+        VALUES('vw_factaccountfundmonth'[accountid]),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+        REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+        TREATAS(
+            {_PreviousMonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _NewAccountSet =
+    EXCEPT(
+        _CurrentAccounts,
+        _PreviousAccounts
+    )
+
+RETURN
+IF(
+    ISBLANK(_AccountID)
+        || ISBLANK(_AxisMonth)
+        || [Month Selection Valid] <> 1,
+    0,
+    IF(
+        CONTAINS(
+            _NewAccountSet,
+            'vw_factaccountfundmonth'[accountid],
+            _AccountID
+        ),
+        1,
+        0
+    )
+)
