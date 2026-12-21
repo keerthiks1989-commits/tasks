@@ -1,0 +1,61 @@
+
+Detail Drillthrough Flag =
+VAR _selectedview =
+    SELECTEDVALUE(
+        'Drillthrough View'[View],
+        "Active Accounts"
+    )
+
+VAR _IsChurnRisk =
+    ISFILTERED(
+        'vw_factaccountfundmonth'[risk_band]
+    )
+
+RETURN
+IF(
+    _IsChurnRisk,
+    [Churn Risk Distribution Drillthrough Flag],
+
+    SWITCH(
+        _selectedview,
+
+        "Active Accounts",
+            [Active Account Drillthrough Flag],
+
+        "Accounts at Risk",
+            [At Risk drillthrough flag],
+
+        "Account Retention",
+            [Account Retention drillthrough Flag],
+
+        "FUM Retention",
+            [FUM Retention Drillthrough Flag],
+
+        "Net Movement Accounts",
+            [Net Movement Accounts Drillthrough Flag],
+
+        "Inactive Exit Rate",
+            [Inactive Exit Rate Drillthrough Flag],
+
+        "Churn Risk Distribution",
+            [Churn Risk Distribution Drillthrough Flag],
+
+        "FUM Distribution by churn risk",
+            [Churn Risk Distribution Drillthrough Flag],
+
+        "Top Drivers of Churn",
+            [Top Drivers of Churn Drillthrough Flag],
+
+        "Retention Rate Trend",
+            SWITCH(
+                SELECTEDVALUE('Retention Metric'[Metric]),
+                "Accounts",
+                    [Account Retention Trend Drillthrough Flag],
+                "FUM",
+                    [FUM Retention Trend Drillthrough Flag],
+                BLANK()
+            ),
+
+        BLANK()
+    )
+)
