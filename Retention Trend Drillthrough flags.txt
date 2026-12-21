@@ -1,0 +1,73 @@
+Account Retention Trend Drillthrough Flag =
+VAR _SelectedMonth =
+    SELECTEDVALUE('Calendar'[Monthyear])
+
+VAR _RowMonth =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[monthyear]
+    )
+
+VAR _AccountID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountid]
+    )
+
+VAR _RetentionCategory =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[retention_category]
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_SelectedMonth)
+        && _RowMonth = _SelectedMonth
+        && NOT ISBLANK(_AccountID)
+        && _RetentionCategory IN {
+            "Retained",
+            "Churned"
+        },
+    1,
+    BLANK()
+)
+
+-----------------------------------------------------------------------------------
+
+FUM Retention Trend Drillthrough Flag =
+VAR _SelectedMonth =
+    SELECTEDVALUE('Calendar'[Monthyear])
+
+VAR _RowMonth =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[monthyear]
+    )
+
+VAR _FundID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[fundid]
+    )
+
+VAR _OpeningFUM =
+    MAX(
+        'vw_factaccountfundmonth'[fund_opening_fum_r12]
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_SelectedMonth)
+        && _RowMonth = _SelectedMonth
+        && NOT ISBLANK(_FundID)
+        && _OpeningFUM > 0,
+    1,
+    BLANK()
+)
+
+--------------------------------------------------------------------------------
+"Retention Rate Trend",
+    SWITCH(
+        SELECTEDVALUE('Retention Metric'[Metric]),
+        "Accounts",
+            [Account Retention Trend Drillthrough Flag],
+        "FUM",
+            [FUM Retention Trend Drillthrough Flag],
+        BLANK()
+    ),
