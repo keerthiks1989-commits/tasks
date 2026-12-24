@@ -1,0 +1,49 @@
+Cashflow Trend Drillthrough Flag =
+VAR _SelectedSeries =
+    SELECTEDVALUE(
+        'Cashflow Series'[Series],
+        "All"
+    )
+
+VAR _Inflows =
+    [Inflows Trend Drillthrough (I vs O Visual)]
+
+VAR _Outflows =
+    [Outflows Trend Drillthrough (I vs O Visual)]
+
+VAR _NetCashflow =
+    [Net Cashflow Trend Drillthrough (I vs O Visual)]
+
+VAR _NeutralCashflow =
+    [Neutral Cashflow Trend Drillthrough (I vs O Visual)]
+
+VAR _HasContribution =
+    SWITCH(
+        _SelectedSeries,
+
+        "Inflows",
+            NOT ISBLANK(_Inflows) && _Inflows <> 0,
+
+        "Outflows",
+            NOT ISBLANK(_Outflows) && _Outflows <> 0,
+
+        "Net Cashflows",
+            NOT ISBLANK(_NetCashflow) && _NetCashflow <> 0,
+
+        "Neutral Cashflows",
+            NOT ISBLANK(_NeutralCashflow) && _NeutralCashflow <> 0,
+
+        "All",
+            COALESCE(_Inflows, 0) <> 0
+            || COALESCE(_Outflows, 0) <> 0
+            || COALESCE(_NetCashflow, 0) <> 0
+            || COALESCE(_NeutralCashflow, 0) <> 0
+    )
+
+RETURN
+    IF(_HasContribution, 1, BLANK())
+
+-----------------------------------------------------------------------------------------------------
+
+_SelectedView = "Cashflow Trend",
+    [Cashflow Trend Drillthrough Flag],
