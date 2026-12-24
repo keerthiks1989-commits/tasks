@@ -1,0 +1,43 @@
+Drillthrough KPI Value =
+VAR _SelectedView =
+    SELECTEDVALUE(
+        'Drillthrough View'[View]
+    )
+
+VAR _SelectedMetric =
+    SELECTEDVALUE(
+        'Retention Metric'[Metric]
+    )
+
+RETURN
+SWITCH(
+    TRUE(),
+
+    _SelectedView = "Members Exited",
+        [Members Exited - End],
+
+    _SelectedView = "Net Rollover Ratio",
+        [Net Rollover Ratio - End],
+
+    _SelectedView = "Partial Rollovers",
+        [Partial Rollovers - End],
+
+    _SelectedView = "Net Movement",
+        [Net Movement - End],
+
+    _SelectedView = "New Accounts",
+        [New Accounts - End],
+
+    _SelectedView = "Exited Accounts",
+        [Exited Accounts - End],
+
+    _SelectedView = "Retention Rate Trend"
+        && _SelectedMetric = "Accounts",
+        [Account Retention Trend - End],
+
+    _SelectedView = "Retention Rate Trend"
+        && _SelectedMetric = "FUM",
+        [FUM Retention Trend - End],
+
+    BLANK()
+)
