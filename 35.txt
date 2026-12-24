@@ -1,0 +1,60 @@
+SELECT
+    fundid,
+    MAX(fundname) AS fundname,
+    MAX(fund_net_rollover_ratio_month)
+        AS fund_rollover_ratio
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey = 202412
+
+GROUP BY fundid
+
+ORDER BY fundid;
+
+-----------------------------------------------------------------
+
+SELECT
+    AVG(fund_rollover_ratio)
+        AS overall_net_rollover_ratio
+
+FROM
+(
+    SELECT
+        fundid,
+        MAX(fund_net_rollover_ratio_month)
+            AS fund_rollover_ratio
+
+    FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+    WHERE monthkey = 202412
+
+    GROUP BY fundid
+) A;
+
+------------------------------------------------------------------------------
+
+Net Rollover Ratio Drillthrough Flag =
+VAR _EndMonth = [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100 + MONTH(_EndMonth)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    IF(
+        CALCULATE(
+            [Net Rollover Ratio - Fund Monthly],
+            REMOVEFILTERS('Calendar'),
+            TREATAS(
+                {_MonthKey},
+                'vw_factaccountfundmonth'[monthkey]
+            )
+        ) <> 0,
+        1,
+        0
+    )
+)
