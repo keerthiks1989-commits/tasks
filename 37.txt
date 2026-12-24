@@ -1,0 +1,137 @@
+Inflows Trend Drillthrough =
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+RETURN
+IF(
+    ISBLANK(_AxisMonth),
+    BLANK(),
+    CALCULATE(
+        [Inflows - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+
+-------------------------------------------------------------------------
+
+Outflows Trend Drillthrough =
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+RETURN
+IF(
+    ISBLANK(_AxisMonth),
+    BLANK(),
+    CALCULATE(
+        [Outflows - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+-----------------------------------------------------------------------
+Net Cashflow Trend Drillthrough =
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+RETURN
+IF(
+    ISBLANK(_AxisMonth),
+    BLANK(),
+    CALCULATE(
+        [Net Flow - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+----------------------------------------------------------------------------------
+
+Neutral Cashflow Trend Drillthrough =
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+RETURN
+IF(
+    ISBLANK(_AxisMonth),
+    BLANK(),
+    CALCULATE(
+        [Neutral Cashflow - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
+
+---------------------------------------------------------------------------------------------
+Cashflow Trend Drillthrough Flag =
+VAR _Inflows =
+    [Inflows Trend Drillthrough]
+
+VAR _Outflows =
+    [Outflows Trend Drillthrough]
+
+VAR _NetCashflow =
+    [Net Cashflow Trend Drillthrough]
+
+VAR _NeutralCashflow =
+    [Neutral Cashflow Trend Drillthrough]
+
+RETURN
+IF(
+    ISBLANK(
+        SELECTEDVALUE('Calendar'[MonthStart])
+    ),
+    BLANK(),
+    IF(
+        COALESCE(_Inflows, 0) <> 0
+        || COALESCE(_Outflows, 0) <> 0
+        || COALESCE(_NetCashflow, 0) <> 0
+        || COALESCE(_NeutralCashflow, 0) <> 0,
+        1,
+        BLANK()
+    )
+)
+
+---------------------------------------------------------------------------------------------------------------
+
+{"Cashflow Trend"},
+
+-----------------------------------------------------------------------------------
+
+_SelectedView = "Cashflow Trend",
+    [Cashflow Trend Drillthrough Flag],
+
+---------------------------------------------------------------------------------------------
+
+
+
