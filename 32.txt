@@ -1,0 +1,91 @@
+
+Partial Rollovers Drillthrough Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _PartialRolloverValue =
+    CALCULATE(
+        [Partial Rollovers - Monthly],
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    IF(
+        _PartialRolloverValue > 0,
+        1,
+        BLANK()
+    )
+)
+
+
+--------------------------------------------------------------------------------
+
+
+SELECT
+    monthkey,
+    COUNT(*) AS total_rows,
+    COUNT(DISTINCT accountid) AS distinct_accounts,
+
+    COUNT(DISTINCT
+        CONCAT(
+            CAST(accountid AS STRING),
+            '-',
+            CAST(fundid AS STRING)
+        )
+    ) AS distinct_account_fund,
+
+    SUM(
+        CASE
+            WHEN UPPER(TRIM(CAST(partial_rollover_flag AS STRING))) = 'TRUE'
+            THEN 1 ELSE 0
+        END
+    ) AS partial_rollover_rows,
+
+    SUM(
+        COALESCE(partial_rollover_12m_count, 0)
+    ) AS total_partial_rollovers
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey = 202412
+
+GROUP BY monthkey;
+
+
+----------------------------------------------------------------------------
+
+
+SELECT
+    monthkey,
+    COUNT(*) AS total_rows,
+    SUM(
+        COALESCE(partial_rollover_12m_count, 0)
+    ) AS partial_rollover_12m_count,
+    SUM(
+        CASE
+            WHEN UPPER(TRIM(CAST(partial_rollover_flag AS STRING))) = 'TRUE'
+            THEN 1 ELSE 0
+        END
+    ) AS flagged_rows
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey BETWEEN 202401 AND 202412
+
+GROUP BY monthkey
+ORDER BY monthkey;
