@@ -1,0 +1,47 @@
+
+SELECT
+    monthkey,
+
+    COUNT(*) AS total_rows,
+
+    SUM(
+        CASE
+            WHEN UPPER(TRIM(CAST(partial_rollover_flag AS STRING))) = 'TRUE'
+            THEN 1 ELSE 0
+        END
+    ) AS flagged_rows,
+
+    SUM(
+        COALESCE(partial_rollover_12m_count, 0)
+    ) AS all_accounts_rollovers,
+
+    SUM(
+        CASE
+            WHEN UPPER(TRIM(CAST(partial_rollover_flag AS STRING))) = 'TRUE'
+            THEN COALESCE(partial_rollover_12m_count, 0)
+            ELSE 0
+        END
+    ) AS flagged_accounts_rollovers
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey = 202412
+
+GROUP BY monthkey;
+
+-----------------------------------------------------------------------
+
+SELECT
+    monthkey,
+    accountid,
+    fundid,
+    partial_rollover_flag,
+    partial_rollover_12m_count
+
+FROM mer_wealth_dev.mer_wealth_consumption_msecdp.mvw_mscs_mrt_actfund
+
+WHERE monthkey = 202412
+  AND UPPER(TRIM(CAST(partial_rollover_flag AS STRING))) = 'TRUE'
+
+ORDER BY accountid, fundid;
+
