@@ -1,0 +1,24 @@
+Natural Cashflow - Fund Monthly =
+VAR _MonthKey =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _SelectedMonthKey =
+    YEAR(_MonthKey) * 100 + MONTH(_MonthKey)
+
+RETURN
+IF(
+    ISBLANK(_MonthKey),
+    BLANK(),
+    CALCULATE(
+        SUMX(
+            VALUES('vw_factaccountfundmonth'[fundid]),
+            CALCULATE(
+                MAX(
+                    'vw_factaccountfundmonth'[fund_natural_cashflow_month]
+                )
+            )
+        ),
+        REMOVEFILTERS('Calendar'),
+        'vw_factaccountfundmonth'[monthkey] = _SelectedMonthKey
+    )
+)
