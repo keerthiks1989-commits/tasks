@@ -1,0 +1,20 @@
+Debug Natural Cashflow Direct Month =
+VAR _MonthKey =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _Key =
+    YEAR(_MonthKey) * 100
+        + MONTH(_MonthKey)
+
+RETURN
+IF(
+    ISBLANK(_MonthKey),
+    BLANK(),
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'[fund_natural_cashflow_month]
+        ),
+        REMOVEFILTERS('Calendar'),
+        'vw_factaccountfundmonth'[monthkey] = _Key
+    )
+)
