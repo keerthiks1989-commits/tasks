@@ -1,0 +1,21 @@
+Debug Natural Cashflow Trend Test =
+
+VAR _Month =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_Month) * 100 + MONTH(_Month)
+
+RETURN
+IF(
+    ISBLANK(_Month),
+    -999,
+    CALCULATE(
+        [Natural Cashflow - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+)
