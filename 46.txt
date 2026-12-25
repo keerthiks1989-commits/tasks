@@ -1,0 +1,22 @@
+Natural Cashflow Trend Drillthrough (I vs O Visual) =
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+RETURN
+IF(
+    ISBLANK(_AxisMonth),
+    BLANK(),
+    CALCULATE(
+        [Natural Cashflow - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[monthkey] = _MonthKey
+    )
+)
