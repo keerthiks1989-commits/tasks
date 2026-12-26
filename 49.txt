@@ -1,0 +1,19 @@
+Helpline Calls Drillthrough Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _EndMonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _RowMonthKey =
+    MAX('mvw_mscs_mrt_behavioural'[monthkey])
+
+RETURN
+IF(
+    NOT ISBLANK(_EndMonth)
+        && [Month Selection Valid] = 1
+        && _RowMonthKey = _EndMonthKey,
+    1,
+    0
+)
