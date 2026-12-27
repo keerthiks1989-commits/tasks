@@ -1,0 +1,28 @@
+Insurance Covered Drillthrough Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _EndMonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _RowMonthKey =
+    MAX('vw_factaccountfundmonth'[monthkey])
+
+VAR _IsCovered =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[insurance_covered_account_flag]
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_EndMonth)
+        && [Month Selection Valid] = 1
+        && _RowMonthKey = _EndMonthKey
+        && _IsCovered = "True"
+        && NOT ISBLANK(
+            SELECTEDVALUE('vw_factaccountfundmonth'[accountid])
+        ),
+    1,
+    0
+)
