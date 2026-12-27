@@ -1,0 +1,43 @@
+Investment Activity - Drillthrough Flag =
+
+VAR SelectedMonth =
+    SELECTEDVALUE('End_Month'[MonthStart])
+
+VAR MonthKey =
+    YEAR(SelectedMonth) * 100
+        + MONTH(SelectedMonth)
+
+VAR AccountID =
+    SELECTEDVALUE('vw_factaccountfundmonth'[accountid])
+
+VAR AccountSwitches =
+    CALCULATE(
+        SUM('vw_factaccountfundmonth'[switchcount]),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] = AccountID
+    )
+
+VAR MadeSwitches =
+    [Investment Activity - Made Switches]
+
+VAR NoActivity =
+    [Investment Activity - No Activity]
+
+RETURN
+IF(
+    ISBLANK(SelectedMonth)
+        || ISBLANK(AccountID),
+    BLANK(),
+    SWITCH(
+        TRUE(),
+        MadeSwitches > 0
+            && COALESCE(AccountSwitches, 0) > 0, 1,
+        NoActivity > 0
+            && COALESCE(AccountSwitches, 0) = 0, 1,
+        0
+    )
+)
