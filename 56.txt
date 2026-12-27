@@ -1,0 +1,22 @@
+Outcome Codes Drillthrough Flag =
+VAR StartMonth =
+    [Selected Start Month]
+
+VAR EndMonth =
+    [Selected End Month]
+
+VAR OutcomeCalls =
+    [Outcome Calls - Selected Period]
+
+RETURN
+IF(
+    ISBLANK(StartMonth)
+        || ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    IF(
+        COALESCE(OutcomeCalls, 0) > 0,
+        1,
+        0
+    )
+)
