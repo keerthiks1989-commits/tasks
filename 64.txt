@@ -1,0 +1,31 @@
+Partial Rollovers Drillthrough Flag =
+VAR EndMonth =
+    [Selected End Month]
+
+VAR MonthKey =
+    YEAR(EndMonth) * 100
+        + MONTH(EndMonth)
+
+VAR RolloverCount =
+    CALCULATE(
+        MAX(
+            'vw_factaccountfundmonth'[partial_rollover_12m_count]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    IF(
+        COALESCE(RolloverCount, 0) > 0,
+        1,
+        BLANK()
+    )
+)
