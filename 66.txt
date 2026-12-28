@@ -1,0 +1,53 @@
+
+Outflow Trend Drillthrough Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthNumber])
+
+VAR _CurrentMonthKey =
+    YEAR(_EndMonth) * 100 + _AxisMonth
+
+VAR _PreviousMonthKey =
+    (YEAR(_EndMonth) - 1) * 100 + _AxisMonth
+
+VAR _CurrentOutflow =
+    CALCULATE(
+        [Outflows - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        TREATAS(
+            {_CurrentMonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _PreviousOutflow =
+    CALCULATE(
+        [Outflows - Fund Monthly],
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        TREATAS(
+            {_PreviousMonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    IF(
+        COALESCE(_CurrentOutflow, 0) > 0
+            || COALESCE(_PreviousOutflow, 0) > 0,
+        1,
+        BLANK()
+    )
+)
