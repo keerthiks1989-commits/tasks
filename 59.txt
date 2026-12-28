@@ -1,0 +1,42 @@
+At Risk Drillthrough Flag =
+
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _CurrentCategory =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[retention_category]
+    )
+
+VAR _AtRiskRows =
+    CALCULATE(
+        COUNTROWS(
+            'vw_factaccountfundmonth'
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        KEEPFILTERS(
+            'vw_factaccountfundmonth'[retention_category]
+                = "At Risk"
+        )
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || COALESCE([Month Selection Valid], 0) <> 1,
+    BLANK(),
+    IF(
+        _CurrentCategory = "At Risk"
+            && _AtRiskRows > 0,
+        1,
+        BLANK()
+    )
+)
